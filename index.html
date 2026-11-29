@@ -2,65 +2,113 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Crew Channel</title>
-<style>
-  /* ---------- tokens ---------- */
-  :root{
-    --bg:#EDF1F4;
-    --surface:#FFFFFF;
-    --surface-2:#E2E8ED;
-    --rail-bg:#E6EBEF;
-    --border:#D3DBE1;
-    --border-soft:#DEE4E9;
-    --ink:#16202B;
-    --ink-dim:#42525F;
-    --muted:#7C8B97;
-    --accent:#B96A1E;
-    --accent-ink:#FFFFFF;
-    --accent-soft:#F3E3D2;
-    --online:#2E9A5C;
-    --danger:#B6402F;
-    --bubble-bot-bg:#F1EEF7;
-    --bubble-human-bg:#EEF3F1;
-    --shadow:0 1px 2px rgba(22,32,43,.06),0 8px 20px -12px rgba(22,32,43,.18);
-
-    --h-teal:#2C6E8E;   --h-plum:#8A4B6B;   --h-forest:#3F7D4B;
-    --h-indigo:#5B5FA8; --h-crimson:#A34556;
-
-    --bot-1:#7C5CBF;  --bot-2:#1F8A8C; --bot-3:#3E6FB0;
-    --bot-4:#B0507A;  --bot-5:#4C8A5C; --bot-6:#946A2E; --bot-7:#5A7A2E;
-
-    --role-owner:#B8860B; --role-admin:#3E6FB0; --role-bot:#5A7A8C; --role-smallbot:#8C7A5A;
-
-    --font-display:'Manrope',system-ui,sans-serif;
-    --font-body:'Manrope',system-ui,sans-serif;
-    --font-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
-  }
-  @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#101720; --surface:#161F29; --surface-2:#1C2733; --rail-bg:#141C25;
-      --border:#26333F; --border-soft:#202C38; --ink:#E7ECF0; --ink-dim:#AEBCC7;
-      --muted:#7E8FA0; --accent:#E1912E; --accent-ink:#1A1002; --accent-soft:#3A2A15;
-      --online:#3FBE76; --danger:#E17361;
-      --bubble-bot-bg:#241F33; --bubble-human-bg:#1C2A24;
-      --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 24px -14px rgba(0,0,0,.55);
-      --h-teal:#5FA8CC; --h-plum:#C77FA2; --h-forest:#6FBB7D; --h-indigo:#9C9FDE; --h-crimson:#DE8A93;
-      --bot-1:#AD92E4; --bot-2:#5FC9CB; --bot-3:#7FA8DE; --bot-4:#DE8FB2; --bot-5:#8FC79B; --bot-6:#D9A968; --bot-7:#A8CC7A;
-      --role-owner:#E5C158; --role-admin:#7FA8DE; --role-bot:#8FAFBD; --role-smallbot:#C7AD82;
+<meta name="description" content="Your crew's group chat, with bots that talk like people.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crew">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Barlow+Condensed:wght@600;700;800&family=Baloo+2:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script>
+  // Put the saved look on before anything paints, so the page never flashes
+  // the wrong colours. No saved choice yet = follow the phone's dark/light.
+  (function(){
+    var skin = null;
+    try { skin = localStorage.getItem("crewchannel_skin"); } catch (e) {}
+    if (skin !== "hardwood" && skin !== "floodlights" && skin !== "sticker"){
+      skin = (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "floodlights" : "hardwood";
     }
+    document.documentElement.setAttribute("data-skin", skin);
+  })();
+</script>
+<style>
+  /* ---------- looks ----------
+     Three plain looks. Every colour comes from these tokens; the palette
+     button in the header switches between them (remembered per device). */
+  :root,
+  :root[data-skin="hardwood"]{
+    /* Clean: white and black */
+    --bg:#F4F4F5; --bg-pattern:none;
+    --surface:#FFFFFF; --surface-2:#F1F1F3;
+    --border:#D9D9DE; --border-soft:#E7E7EA; --edge:#E4E4E7;
+    --ink:#111113; --ink-dim:#3F3F46; --muted:#6B6B73;
+    --accent:#111113; --accent-ink:#FFFFFF; --accent-soft:#E9E9EC;
+    --online:#16A34A; --danger:#DC2626;
+    --bubble-bot-bg:#FFFFFF; --bubble-human-bg:#FFFFFF;
+    --header-bg:#FFFFFF;
+    --rail-bg:#FFFFFF; --rail-ink:#111113; --rail-muted:#6B6B73; --rail-border:#E4E4E7; --rail-hover:#F4F4F5;
+    --rail-tag-owner:#A16207; --rail-tag-admin:#1D4ED8; --rail-tag-bot:#52525B; --rail-tag-smallbot:#78716C;
+    --avatar-ink:#FFFFFF;
+    --line-w:1px; --radius:16px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+    --shadow-pop:0 12px 32px -10px rgba(0,0,0,.22);
+    --font-display:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-body:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+    --display-case:none; --display-track:-.01em;
+    --theme-color:#FFFFFF;
+    --h-teal:#0E7490; --h-plum:#86198F; --h-forest:#15803D; --h-indigo:#4338CA; --h-crimson:#BE123C;
+    --bot-1:#6D28D9; --bot-2:#0F766E; --bot-3:#1D4ED8; --bot-4:#BE185D; --bot-5:#15803D; --bot-6:#B45309; --bot-7:#4D7C0F;
+    --role-owner:#A16207; --role-admin:#1D4ED8; --role-bot:#52525B; --role-smallbot:#78716C;
+    color-scheme:light;
   }
-  :root[data-theme="dark"]{
-    --bg:#101720; --surface:#161F29; --surface-2:#1C2733; --rail-bg:#141C25;
-    --border:#26333F; --border-soft:#202C38; --ink:#E7ECF0; --ink-dim:#AEBCC7;
-    --muted:#7E8FA0; --accent:#E1912E; --accent-ink:#1A1002; --accent-soft:#3A2A15;
-    --online:#3FBE76; --danger:#E17361;
-    --bubble-bot-bg:#241F33; --bubble-human-bg:#1C2A24;
-    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 24px -14px rgba(0,0,0,.55);
-    --h-teal:#5FA8CC; --h-plum:#C77FA2; --h-forest:#6FBB7D; --h-indigo:#9C9FDE; --h-crimson:#DE8A93;
-    --bot-1:#AD92E4; --bot-2:#5FC9CB; --bot-3:#7FA8DE; --bot-4:#DE8FB2; --bot-5:#8FC79B; --bot-6:#D9A968; --bot-7:#A8CC7A;
-    --role-owner:#E5C158; --role-admin:#7FA8DE; --role-bot:#8FAFBD; --role-smallbot:#C7AD82;
+  :root[data-skin="sticker"]{
+    /* Red: white with red */
+    --bg:#F7F7F8; --bg-pattern:none;
+    --surface:#FFFFFF; --surface-2:#F3F3F5;
+    --border:#DCDCE0; --border-soft:#EAEAED; --edge:#E5E5E8;
+    --ink:#141416; --ink-dim:#3F3F46; --muted:#6B6B73;
+    --accent:#DC2626; --accent-ink:#FFFFFF; --accent-soft:#FDE4E4;
+    --online:#16A34A; --danger:#B91C1C;
+    --bubble-bot-bg:#FFFFFF; --bubble-human-bg:#FFFFFF;
+    --header-bg:#FFFFFF;
+    --rail-bg:#FFFFFF; --rail-ink:#141416; --rail-muted:#6B6B73; --rail-border:#E5E5E8; --rail-hover:#FBEFEF;
+    --rail-tag-owner:#A16207; --rail-tag-admin:#1D4ED8; --rail-tag-bot:#52525B; --rail-tag-smallbot:#78716C;
+    --avatar-ink:#FFFFFF;
+    --line-w:1px; --radius:16px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(0,0,0,.05);
+    --shadow-pop:0 12px 32px -10px rgba(0,0,0,.22);
+    --font-display:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display-case:none; --display-track:-.01em;
+    --theme-color:#FFFFFF;
+    --h-teal:#0E7490; --h-plum:#86198F; --h-forest:#15803D; --h-indigo:#4338CA; --h-crimson:#BE123C;
+    --bot-1:#6D28D9; --bot-2:#0F766E; --bot-3:#1D4ED8; --bot-4:#BE185D; --bot-5:#15803D; --bot-6:#B45309; --bot-7:#4D7C0F;
+    --role-owner:#A16207; --role-admin:#1D4ED8; --role-bot:#52525B; --role-smallbot:#78716C;
+    color-scheme:light;
   }
+  :root[data-skin="floodlights"]{
+    /* Midnight: black with purple and blue */
+    --bg:#0B0B10; --bg-pattern:none;
+    --surface:#16161F; --surface-2:#1D1D29;
+    --border:#2C2C3C; --border-soft:#232331; --edge:#262636;
+    --ink:#F4F4F8; --ink-dim:#C9C9D6; --muted:#8E8EA3;
+    --accent:#7C5CFF; --accent-ink:#FFFFFF; --accent-soft:#272046;
+    --online:#4ADE80; --danger:#F87171;
+    --bubble-bot-bg:#17172A; --bubble-human-bg:#1A1A26;
+    --header-bg:#101018;
+    --rail-bg:#101018; --rail-ink:#F4F4F8; --rail-muted:#8E8EA3; --rail-border:#22222F; --rail-hover:#1A1A28;
+    --rail-tag-owner:#FACC15; --rail-tag-admin:#60A5FA; --rail-tag-bot:#A5A5BA; --rail-tag-smallbot:#D6C29A;
+    --avatar-ink:#0B0B10;
+    --line-w:1px; --radius:16px; --radius-sm:10px;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    --shadow-pop:0 16px 36px -12px rgba(0,0,0,.7);
+    --font-display:'Rubik',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --display-case:none; --display-track:-.01em;
+    --theme-color:#0B0B10;
+    --h-teal:#67E8F9; --h-plum:#F0ABFC; --h-forest:#86EFAC; --h-indigo:#A5B4FC; --h-crimson:#FDA4AF;
+    --bot-1:#B59CFF; --bot-2:#5EEAD4; --bot-3:#7DB2FF; --bot-4:#F9A8D4; --bot-5:#86EFAC; --bot-6:#FCD34D; --bot-7:#BEF264;
+    --role-owner:#FACC15; --role-admin:#60A5FA; --role-bot:#A5A5BA; --role-smallbot:#D6C29A;
+    color-scheme:dark;
+  }
+  /* Midnight: the send button and your own bubbles get a purple→blue glow */
+  :root[data-skin="floodlights"] #sendBtn, :root[data-skin="floodlights"] .gate-submit{ background:linear-gradient(135deg,#7C5CFF,#3B82F6); }
 
   *{box-sizing:border-box;}
   html,body{height:100%;}
@@ -83,14 +131,14 @@
   /* ---------- name gate & room-pick gate ---------- */
   #gate, #roomGate{
     position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
-    background:radial-gradient(120% 140% at 20% 0%, var(--accent-soft), transparent 55%), var(--bg);
+    background:radial-gradient(120% 140% at 20% 0%, var(--accent-soft), transparent 55%), var(--bg-pattern), var(--bg);
     z-index:50; padding:24px;
   }
   #gate.hidden, #roomGate.hidden{ display:none; }
   .room-choice-list{ display:flex; flex-direction:column; gap:10px; margin-top:4px; }
   .room-choice-btn{
     display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-    padding:14px 16px; border-radius:12px; border:1px solid var(--border); background:var(--surface-2);
+    padding:14px 16px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--edge); background:var(--surface-2);
     color:var(--ink); cursor:pointer; text-align:left; font:inherit; transition:border-color .12s ease, background .12s ease;
   }
   .room-choice-btn:hover{ border-color:var(--accent); background:var(--accent-soft); }
@@ -98,22 +146,27 @@
   .room-choice-sub{ font-family:var(--font-mono); font-size:11px; color:var(--muted); display:block; margin-top:2px; }
   .room-choice-arrow{ flex:none; color:var(--accent); font-size:16px; }
   .gate-card{
-    width:100%; max-width:380px; background:var(--surface); border:1px solid var(--border);
-    border-radius:18px; padding:28px 26px 24px; box-shadow:var(--shadow);
+    width:100%; max-width:390px; background:var(--surface); border:var(--line-w) solid var(--edge);
+    border-radius:calc(var(--radius) + 4px); padding:28px 26px 24px; box-shadow:var(--shadow-pop);
   }
   .gate-kicker{
     font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
     color:var(--accent); display:flex; align-items:center; gap:7px; margin-bottom:10px;
   }
   .gate-dot{ width:7px; height:7px; border-radius:50%; background:var(--online); box-shadow:0 0 0 3px color-mix(in srgb, var(--online) 25%, transparent); }
-  .gate-card h1{ font-family:var(--font-display); font-size:24px; font-weight:800; margin:0 0 6px; text-wrap:balance; }
+  .gate-card h1{ font-family:var(--font-display); font-size:28px; font-weight:800; margin:0 0 6px; text-wrap:balance; text-transform:var(--display-case); letter-spacing:var(--display-track); line-height:1.1; }
   .gate-card p{ margin:0 0 18px; color:var(--ink-dim); font-size:13.5px; }
   .gate-card label{ display:block; font-size:12px; font-weight:700; color:var(--ink-dim); margin-bottom:6px; }
-  .gate-card input[type="text"]{
-    width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--border);
-    background:var(--bg); color:var(--ink); font-size:15px; outline:none;
+  .gate-card input[type="text"], .gate-card input[type="password"]{
+    width:100%; padding:11px 13px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border);
+    background:var(--surface-2); color:var(--ink); font-size:16px; font-family:inherit; outline:none;
   }
-  .gate-card input[type="text"]:focus-visible{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .gate-card input[type="password"]{ letter-spacing:.35em; font-family:var(--font-mono); }
+  .gate-card input:focus-visible{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .gate-help{ font-size:12px; color:var(--muted); margin-top:8px; }
+  .gate-error{ font-size:12.5px; color:var(--danger); margin-top:10px; min-height:0; }
+  .gate-error:empty{ display:none; }
+  .gate-back{ margin-top:10px; border:none; background:transparent; color:var(--accent); font:inherit; font-size:12.5px; font-weight:700; padding:0; cursor:pointer; }
   .gate-swatch-row{ display:flex; align-items:center; gap:10px; margin-top:14px; }
   .gate-avatar-preview{
     width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center;
@@ -121,24 +174,26 @@
   }
   .gate-swatch-row span{ font-size:12px; color:var(--muted); }
   .gate-submit{
-    margin-top:20px; width:100%; padding:12px; border:none; border-radius:10px;
-    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:14.5px;
+    margin-top:20px; width:100%; padding:12px; border:none; border-radius:var(--radius-sm);
+    background:var(--accent); color:var(--accent-ink); font-weight:800; font-size:15px; font-family:inherit;
     cursor:pointer; transition:filter .12s ease;
   }
   .gate-submit:hover{ filter:brightness(1.06); }
   .gate-submit:disabled{ opacity:.5; cursor:not-allowed; }
 
   /* ---------- app shell ---------- */
-  #app{ display:none; height:100vh; grid-template-rows:auto 1fr; grid-template-columns:1fr; }
+  #app{ display:none; height:100vh; height:100dvh; grid-template-rows:auto 1fr; grid-template-columns:1fr; }
   #app.ready{ display:grid; }
 
   header{
-    display:flex; align-items:center; gap:14px; padding:12px 18px; flex-wrap:wrap; row-gap:6px;
-    border-bottom:1px solid var(--border); background:var(--surface);
+    display:flex; align-items:center; gap:12px; padding:12px 18px; flex-wrap:wrap; row-gap:6px;
+    border-bottom:var(--line-w) solid var(--edge); background:var(--header-bg); position:relative;
+    padding-top:max(12px, env(safe-area-inset-top));
   }
   .brand{ display:flex; flex-direction:column; gap:2px; min-width:0; }
   .brand h1{
-    font-family:var(--font-display); font-size:17px; font-weight:800; margin:0; letter-spacing:-.01em;
+    font-family:var(--font-display); font-size:21px; font-weight:800; margin:0; line-height:1.05;
+    letter-spacing:var(--display-track); text-transform:var(--display-case);
   }
   .brand h1.editable{ cursor:pointer; border-radius:5px; padding:1px 4px; margin:-1px -4px; }
   .brand h1.editable:hover{ background:var(--surface-2); }
@@ -147,7 +202,7 @@
     border:1px solid var(--accent); border-radius:5px; padding:0 4px; width:14em; max-width:40vw; outline:none;
   }
   .gear-btn{
-    flex:none; width:28px; height:28px; border-radius:8px; border:1px solid var(--border-soft);
+    flex:none; width:32px; height:32px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border-soft);
     background:var(--surface-2); color:var(--ink-dim); cursor:pointer; display:flex; align-items:center; justify-content:center;
     transition:color .12s ease, border-color .12s ease;
   }
@@ -171,24 +226,29 @@
   }
   #switchChatBtn{ padding-left:8px; border-left:1px solid var(--border-soft); }
 
-  .body-grid{ display:grid; grid-template-columns:252px 1fr; min-height:0; }
+  .body-grid{ display:grid; grid-template-columns:276px 1fr; min-height:0; }
 
   /* ---------- roster rail ---------- */
   #rail{
-    background:var(--rail-bg); border-right:1px solid var(--border);
+    background:var(--rail-bg); color:var(--rail-ink); border-right:var(--line-w) solid var(--rail-border);
     padding:16px 12px; overflow-y:auto; display:flex; flex-direction:column; gap:18px;
   }
   .rail-group h2{
     font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.09em;
-    color:var(--muted); margin:0 0 8px 6px; font-weight:600;
+    color:var(--rail-muted); margin:0 0 8px 6px; font-weight:600;
   }
   .rail-list{ display:flex; flex-direction:column; gap:2px; position:relative; }
   .rail-item{
-    display:flex; align-items:center; gap:9px; padding:7px 6px; border-radius:9px; position:relative;
+    display:flex; align-items:center; gap:9px; padding:7px 6px; border-radius:var(--radius-sm); position:relative;
   }
+  .rail-item:hover{ background:var(--rail-hover); }
+  #rail .role-tag.owner{ color:var(--rail-tag-owner); }
+  #rail .role-tag.admin{ color:var(--rail-tag-admin); }
+  #rail .role-tag.bot{ color:var(--rail-tag-bot); }
+  #rail .role-tag.smallbot{ color:var(--rail-tag-smallbot); }
   .avatar{
     width:28px; height:28px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center;
-    font-family:var(--font-display); font-weight:800; font-size:11.5px; color:#fff; position:relative;
+    font-family:var(--font-display); font-weight:800; font-size:12px; color:var(--avatar-ink); position:relative;
   }
   .avatar.bot{ border-radius:9px; }
   .avatar .presence-dot{
@@ -208,7 +268,7 @@
   .role-tag.bot{ color:var(--role-bot); }
   .role-tag.smallbot{ color:var(--role-smallbot); }
   .who .role-tag{ margin-left:5px; vertical-align:1px; }
-  .rail-item .role{ font-size:10.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rail-item .role{ font-size:11px; color:var(--rail-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rail-item .meta{ display:flex; flex-direction:column; min-width:52px; flex:1; }
   .poke-btn{
     flex:none; width:24px; height:24px; border-radius:7px; border:1px solid var(--border-soft);
@@ -233,7 +293,7 @@
      never look interchangeable at a glance. */
   .audience-badge[data-aud="bots"]{ color:var(--bot-2); border-color:color-mix(in srgb, var(--bot-2) 45%, var(--border-soft)); background:color-mix(in srgb, var(--bot-2) 14%, var(--surface)); }
   .audience-badge[data-aud="all"]{ color:var(--role-owner); border-color:color-mix(in srgb, var(--role-owner) 45%, var(--border-soft)); background:color-mix(in srgb, var(--role-owner) 14%, var(--surface)); }
-  .rail-empty{ font-size:12px; color:var(--muted); padding:4px 6px; }
+  .rail-empty{ font-size:12px; color:var(--rail-muted); padding:4px 6px; }
   .quota-pill{
     flex:none; font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.03em;
     padding:4px 7px; border-radius:999px; border:1px solid var(--border-soft); background:var(--surface);
@@ -253,7 +313,7 @@
   }
   .rail-popover-panel{
     position:absolute; top:100%; right:0; z-index:8; margin-top:4px; width:210px;
-    background:var(--surface); border:1px solid var(--border); border-radius:11px; box-shadow:var(--shadow);
+    background:var(--surface); color:var(--ink); border:var(--line-w) solid var(--edge); border-radius:var(--radius-sm); box-shadow:var(--shadow-pop);
     padding:6px; display:flex; flex-direction:column; gap:1px;
   }
   .rail-popover-item{
@@ -265,7 +325,7 @@
   .rail-popover-divider{ height:1px; background:var(--border-soft); margin:4px 2px; }
   .rail-inline-form{
     position:absolute; top:100%; left:0; right:0; margin-top:4px; z-index:8;
-    background:var(--surface); border:1px solid var(--border); border-radius:11px; box-shadow:var(--shadow);
+    background:var(--surface); color:var(--ink); border:var(--line-w) solid var(--edge); border-radius:var(--radius-sm); box-shadow:var(--shadow-pop);
     padding:10px; display:flex; flex-direction:column; gap:8px;
   }
   .rail-inline-form label{ font-size:11px; font-weight:700; color:var(--ink-dim); }
@@ -282,13 +342,13 @@
   }
   .rail-inline-form .form-actions button.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
   .rail-add-btn{
-    width:100%; margin-top:4px; padding:7px; border-radius:8px; border:1px dashed var(--border-soft);
-    background:transparent; color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer;
+    width:100%; margin-top:4px; padding:7px; border-radius:8px; border:1px dashed var(--rail-border);
+    background:transparent; color:var(--rail-muted); font-size:11.5px; font-weight:700; cursor:pointer;
   }
   .rail-add-btn:hover{ color:var(--accent); border-color:var(--accent); }
-  .removed-bots{ margin-top:6px; padding-top:6px; border-top:1px dashed var(--border-soft); }
-  .removed-bots h3{ font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 4px 6px; font-weight:600; }
-  .removed-row{ display:flex; align-items:center; gap:8px; padding:5px 6px; font-size:12px; color:var(--muted); }
+  .removed-bots{ margin-top:6px; padding-top:6px; border-top:1px dashed var(--rail-border); }
+  .removed-bots h3{ font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.06em; color:var(--rail-muted); margin:0 0 4px 6px; font-weight:600; }
+  .removed-row{ display:flex; align-items:center; gap:8px; padding:5px 6px; font-size:12px; color:var(--rail-muted); }
   .removed-row .name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .removed-row button{
     flex:none; font-family:var(--font-mono); font-size:9.5px; text-transform:uppercase; padding:3px 8px;
@@ -303,8 +363,14 @@
     background:var(--accent-soft); color:var(--ink); border-bottom:1px solid var(--border-soft);
   }
   #banner.show{ display:block; }
+  #searchBar{ display:flex; align-items:center; gap:10px; padding:8px 16px; background:var(--header-bg); border-bottom:var(--line-w) solid var(--edge); }
+  #searchBar[hidden]{ display:none; }
+  #searchInput{ flex:1; padding:8px 12px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border); background:var(--surface-2); color:var(--ink); font:inherit; font-size:15px; outline:none; }
+  #searchCount{ font-size:12px; color:var(--muted); white-space:nowrap; }
+  .msg-row.search-miss, .searching .day-sep{ display:none; }
 
-  #thread{ flex:1; overflow-y:auto; padding:18px 18px 8px; display:flex; flex-direction:column; gap:3px; position:relative; }
+  #thread{ flex:1; overflow-y:auto; padding:18px 18px 8px; display:flex; flex-direction:column; gap:3px; position:relative;
+    background:var(--bg-pattern), var(--bg); }
   .empty-state{
     margin:auto; text-align:center; max-width:340px; color:var(--muted); font-size:13.5px; padding:24px;
   }
@@ -325,7 +391,7 @@
   .msg-meta{
     display:flex; align-items:baseline; gap:7px; font-size:11px; margin-bottom:3px; padding:0 3px;
   }
-  .msg-meta .who{ font-weight:700; color:var(--ink-dim); display:inline-flex; align-items:center; }
+  .msg-meta .who{ font-weight:700; color:var(--ink); display:inline-flex; align-items:center; }
   .msg-meta .stamp{ font-family:var(--font-mono); color:var(--muted); font-size:10px; }
   .msg-action-btn{
     flex:none; width:18px; height:18px; border-radius:5px; border:none; background:transparent;
@@ -337,17 +403,24 @@
   .msg-action-btn.msg-del-btn:hover{ color:var(--danger); }
   .msg-action-btn.speak-btn.speaking{ color:var(--accent); opacity:1; }
   .bubble{
-    padding:9px 13px; border-radius:14px; background:var(--bubble-human-bg); color:var(--ink);
-    font-size:14.5px; white-space:pre-wrap; word-break:break-word; box-shadow:var(--shadow);
-    border:1px solid var(--border-soft);
+    padding:9px 13px; border-radius:var(--radius); background:var(--bubble-human-bg); color:var(--ink);
+    font-size:15px; white-space:pre-wrap; word-break:break-word; box-shadow:var(--shadow);
+    border:var(--line-w) solid var(--border-soft);
   }
+  .bubble[dir="rtl"]{ text-align:right; }
   .msg-row.mine .bubble{ background:color-mix(in srgb, var(--accent) 16%, var(--bubble-human-bg)); border-color:color-mix(in srgb, var(--accent) 30%, var(--border-soft)); }
-  .msg-row.bot .bubble{ background:var(--bubble-bot-bg); border-radius:6px 14px 14px 14px; }
-  .msg-row.mine .bubble{ border-radius:14px 14px 6px 14px; }
+  .msg-row.bot .bubble{ background:var(--bubble-bot-bg); border-radius:5px var(--radius) var(--radius) var(--radius); }
+  .msg-row.mine .bubble{ border-radius:var(--radius) var(--radius) 5px var(--radius); }
+  .msg-row.cont{ margin-top:3px; }
+  .msg-row.cont .msg-meta{ display:none; }
+  .msg-row.cont > .avatar{ visibility:hidden; }
   .bubble.error-bubble{ color:var(--danger); font-style:italic; }
 
-  .typing-ghost{ display:flex; gap:9px; max-width:78%; margin-top:10px; opacity:.85; }
-  .typing-ghost .bubble{ display:flex; align-items:center; gap:5px; padding:11px 14px; background:var(--bubble-bot-bg); border-radius:6px 14px 14px 14px; }
+  #ghosts{ display:flex; flex-direction:column; }
+  .typing-ghost{ display:flex; gap:9px; max-width:78%; margin-top:10px; align-items:flex-end; }
+  .typing-ghost .avatar{ width:26px; height:26px; font-size:10.5px; }
+  .typing-ghost .bubble{ display:flex; align-items:center; gap:5px; padding:12px 14px; background:var(--bubble-bot-bg); border-radius:5px var(--radius) var(--radius) var(--radius); }
+  .typing-ghost .ghost-name{ font-size:11px; color:var(--muted); margin:0 0 3px 3px; }
   .typing-dot{ width:5px; height:5px; border-radius:50%; background:var(--muted); animation:bounce 1.1s infinite ease-in-out; }
   .typing-dot:nth-child(2){ animation-delay:.15s; } .typing-dot:nth-child(3){ animation-delay:.3s; }
   @keyframes bounce{ 0%,60%,100%{ transform:translateY(0); opacity:.5; } 30%{ transform:translateY(-3px); opacity:1; } }
@@ -360,8 +433,9 @@
   #jump.show{ display:flex; }
 
   /* ---------- composer ---------- */
-  #composer-wrap{ border-top:1px solid var(--border); background:var(--surface); padding:10px 16px 14px; position:relative; }
-  #typing-line{ font-size:11.5px; color:var(--muted); height:16px; padding:0 4px 4px; font-family:var(--font-mono); }
+  #composer-wrap{ border-top:var(--line-w) solid var(--edge); background:var(--header-bg); padding:10px 16px 14px; position:relative;
+    padding-bottom:max(14px, env(safe-area-inset-bottom)); }
+  #typing-line{ font-size:12px; color:var(--muted); height:17px; padding:0 4px 4px; font-style:italic; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   #mention-pop{
     position:absolute; bottom:calc(100% + 4px); left:16px; right:16px; max-width:320px;
     background:var(--surface); border:1px solid var(--border); border-radius:10px; box-shadow:var(--shadow);
@@ -372,13 +446,13 @@
   .mention-opt.active, .mention-opt:hover{ background:var(--surface-2); }
   .composer{ display:flex; align-items:flex-end; gap:9px; }
   #msgInput{
-    flex:1; resize:none; border:1px solid var(--border); background:var(--bg); color:var(--ink);
-    border-radius:14px; padding:10px 14px; font-size:14.5px; font-family:inherit; line-height:1.4;
+    flex:1; resize:none; border:var(--line-w) solid var(--border); background:var(--surface-2); color:var(--ink);
+    border-radius:var(--radius); padding:10px 14px; font-size:16px; font-family:inherit; line-height:1.4;
     max-height:132px; outline:none;
   }
   #msgInput:focus-visible{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
   #sendBtn{
-    flex:none; width:40px; height:40px; border-radius:12px; border:none; background:var(--accent);
+    flex:none; width:42px; height:42px; border-radius:var(--radius-sm); border:none; background:var(--accent);
     color:var(--accent-ink); cursor:pointer; display:flex; align-items:center; justify-content:center;
     transition:filter .12s ease, transform .08s ease;
   }
@@ -398,15 +472,52 @@
   #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
   /* ---------- roles modal ---------- */
-  #rolesModal{
+  #rolesModal, #botModal{
     position:fixed; inset:0; z-index:55; display:none; align-items:flex-start; justify-content:center;
-    background:color-mix(in srgb, var(--ink) 45%, transparent); padding:6vh 20px 20px; overflow-y:auto;
+    background:color-mix(in srgb, #000 45%, transparent); padding:6vh 16px 20px; overflow-y:auto;
   }
-  #rolesModal.show{ display:flex; }
+  #rolesModal.show, #botModal.show{ display:flex; }
   .modal-card{
-    width:100%; max-width:460px; background:var(--surface); border:1px solid var(--border);
-    border-radius:16px; box-shadow:var(--shadow); padding:22px 22px 20px;
+    width:100%; max-width:480px; background:var(--surface); color:var(--ink); border:var(--line-w) solid var(--edge);
+    border-radius:calc(var(--radius) + 2px); box-shadow:var(--shadow-pop); padding:22px 22px 20px;
   }
+  .modal-head h2{ text-transform:var(--display-case); letter-spacing:var(--display-track); }
+  .field{ display:flex; flex-direction:column; gap:6px; margin-top:14px; }
+  .field > label{ font-size:12px; font-weight:700; color:var(--ink-dim); }
+  .field .hint{ font-size:11.5px; color:var(--muted); }
+  .field input[type="text"], .field select, .field textarea{
+    width:100%; padding:9px 11px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border);
+    background:var(--surface-2); color:var(--ink); font:inherit; font-size:15px; outline:none;
+  }
+  .field textarea{ resize:vertical; min-height:150px; line-height:1.45; }
+  .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible{ border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
+  .field .row-check{ display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:500; color:var(--ink); }
+  .field .row-check input{ accent-color:var(--accent); width:16px; height:16px; }
+  .sheet-actions{ display:flex; gap:8px; margin-top:18px; }
+  .sheet-actions button{
+    flex:1; padding:11px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border); background:var(--surface-2);
+    color:var(--ink); font:inherit; font-weight:700; font-size:14px; cursor:pointer;
+  }
+  .sheet-actions button.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+
+  /* ---------- skin picker ---------- */
+  .skin-pop{
+    position:absolute; top:calc(100% + 6px); right:12px; z-index:40; width:min(300px, calc(100vw - 24px));
+    background:var(--surface); color:var(--ink); border:var(--line-w) solid var(--edge); border-radius:var(--radius);
+    box-shadow:var(--shadow-pop); padding:8px; display:none; flex-direction:column; gap:4px;
+  }
+  .skin-pop.show{ display:flex; }
+  .skin-pop h3{ font-family:var(--font-mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:4px 8px 4px; font-weight:600; }
+  .skin-opt{
+    display:flex; align-items:center; gap:11px; width:100%; padding:9px 10px; border-radius:var(--radius-sm);
+    border:var(--line-w) solid transparent; background:transparent; color:var(--ink); cursor:pointer; text-align:left; font:inherit;
+  }
+  .skin-opt:hover{ background:var(--surface-2); }
+  .skin-opt[aria-checked="true"]{ border-color:var(--accent); background:var(--accent-soft); }
+  .skin-swatch{ display:flex; flex:none; border-radius:7px; overflow:hidden; box-shadow:0 0 0 1px rgba(0,0,0,.18); }
+  .skin-swatch i{ display:block; width:12px; height:30px; }
+  .skin-opt b{ display:block; font-size:14px; }
+  .skin-opt span{ display:block; font-size:11.5px; color:var(--muted); }
   .modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
   .modal-head h2{ font-family:var(--font-display); font-size:17px; font-weight:800; margin:0; }
   .modal-close{ border:none; background:transparent; color:var(--muted); cursor:pointer; width:26px; height:26px; border-radius:7px; display:flex; align-items:center; justify-content:center; }
@@ -457,41 +568,60 @@
     .poke-btn{ display:none; }
     .mode-badge{ display:none; }
     .quota-pill{ display:none; }
-    .bot-menu-btn{ display:none; }
-    .rail-add-btn{ display:none; }
+    .bot-menu-btn{ opacity:1; }
+    .rail-add-btn{ width:auto; margin-top:0; white-space:nowrap; align-self:center; padding:7px 10px; }
+    .rail-popover-panel, .rail-inline-form{
+      position:fixed; left:10px; right:10px; top:auto; width:auto; z-index:45;
+      bottom:calc(92px + env(safe-area-inset-bottom)); max-height:62vh; overflow:auto;
+    }
     .removed-bots{ display:none; }
     .msg-row, .msg-row.bot{ max-width:88%; }
-    header{ padding:10px 12px; }
-    .brand h1{ font-size:15.5px; }
+    header{ padding:10px 12px; padding-top:max(10px, env(safe-area-inset-top)); gap:8px; flex-wrap:nowrap; }
+    .brand{ flex:1; }
+    .brand h1{ font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .live-badge{ margin-left:0; padding:5px 8px; }
+    #whoamiText{ display:none; }
+    .brand .sub{ display:none; }
+    .whoami #switchChatBtn{ display:none; }
+    #thread{ padding:12px 10px 6px; }
+    #composer-wrap{ padding-left:10px; padding-right:10px; }
+    #hint{ display:none; }
   }
 </style>
 </head>
 <body>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
 
 <div id="roomGate">
   <div class="gate-card">
     <div class="gate-kicker"><span class="gate-dot"></span> Crew Channel</div>
     <h1>Which chat?</h1>
-    <p>Same bots, same way of working — but each chat keeps its own separate history, roster and settings.</p>
+    <p>Same crew of bots in both. Each chat keeps its own messages, people and settings.</p>
     <div class="room-choice-list" id="roomChoiceList"></div>
   </div>
 </div>
 
 <div id="gate" class="hidden">
-  <form class="gate-card" id="gateForm" autocomplete="off">
+  <form class="gate-card" id="gateForm" autocomplete="off" novalidate>
     <div class="gate-kicker"><span class="gate-dot"></span> Crew Channel</div>
-    <h1>Who's joining?</h1>
-    <p>A shared thread for the two of you, with room for bots you bring in. Pick a name — this browser will remember it.</p>
-    <label for="nameInput">Your name</label>
-    <input type="text" id="nameInput" maxlength="24" placeholder="e.g. Nitay" required>
-    <div class="gate-swatch-row">
-      <div class="gate-avatar-preview" id="avatarPreview">?</div>
-      <span>Your colour is picked from your name.</span>
+    <h1 id="gateTitle">Who's this?</h1>
+    <p id="gateLead">Pick the name your crew will see.</p>
+    <div id="nameStep">
+      <label for="nameInput">Your name</label>
+      <input type="text" id="nameInput" maxlength="24" placeholder="e.g. Nitay" required>
+      <div class="gate-swatch-row">
+        <div class="gate-avatar-preview" id="avatarPreview">?</div>
+        <span>Your colour comes from your name.</span>
+      </div>
     </div>
-    <button type="submit" class="gate-submit" id="gateSubmit">Enter the channel</button>
+    <div id="pinStep" hidden>
+      <label for="pinInput" id="pinLabel">PIN</label>
+      <input type="password" id="pinInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="12" placeholder="••••••">
+      <div class="gate-help" id="pinHelp"></div>
+      <button type="button" class="gate-back" id="gateBackBtn">← Use a different name</button>
+    </div>
+    <div class="gate-error" id="gateError" role="alert"></div>
+    <button type="submit" class="gate-submit" id="gateSubmit">Continue</button>
   </form>
 </div>
 
@@ -507,6 +637,13 @@
       <button type="button" id="changeNameBtn">change</button>
       <button type="button" id="switchChatBtn" title="Switch to a different chat">switch chat</button>
     </div>
+    <button type="button" class="gear-btn" id="searchBtn" title="Search messages" aria-label="Search messages">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </button>
+    <button type="button" class="gear-btn" id="skinBtn" title="Change the look" aria-label="Change the look" aria-haspopup="true" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15" cy="7.5" r="1.2" fill="currentColor"/></svg>
+    </button>
+    <div class="skin-pop" id="skinPop" role="radiogroup" aria-label="Look"></div>
     <button type="button" class="gear-btn" id="rolesBtn" title="Roles &amp; permissions" aria-label="Roles and permissions">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -526,12 +663,14 @@
 
     <main>
       <div id="banner"></div>
+      <div id="searchBar" hidden><input type="search" id="searchInput" placeholder="Search messages…" autocomplete="off"><span id="searchCount"></span></div>
       <div id="thread">
         <div class="empty-state" id="emptyState">
           <strong>This is the start of Crew Channel.</strong>
           <span id="emptyStateHint">Say hello.</span>
         </div>
         <div id="srAnnounce" class="visually-hidden" aria-live="polite"></div>
+        <div id="ghosts" aria-hidden="true"></div>
         <button id="jump" type="button">↓ New messages</button>
       </div>
 
@@ -578,14 +717,60 @@
     <div class="danger-zone">
       <h3>Danger zone</h3>
       <button type="button" class="danger-btn" id="clearChatBtn">Clear all messages</button>
+      <button type="button" class="danger-btn" id="forgetMeBtn" style="margin-top:8px">Sign this device out of my name</button>
     </div>
   </div>
+</div>
+
+<div id="botModal" role="dialog" aria-modal="true" aria-labelledby="botModalTitle">
+  <form class="modal-card" id="botForm" autocomplete="off">
+    <div class="modal-head">
+      <h2 id="botModalTitle">Personality</h2>
+      <button type="button" class="modal-close" id="botModalClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-sub" id="botModalSub">Who this bot is. It reads this before every message it sends.</p>
+    <div class="field">
+      <label for="botPreset">Start from a crew member</label>
+      <select id="botPreset"></select>
+      <span class="hint">Fills in everything below. You can still edit it after.</span>
+    </div>
+    <div class="field">
+      <label for="botNameInput">Name</label>
+      <input type="text" id="botNameInput" maxlength="24" required>
+    </div>
+    <div class="field">
+      <label for="botRoleInput">Shown under the name</label>
+      <input type="text" id="botRoleInput" maxlength="44" placeholder="e.g. ideas &amp; good vibes">
+    </div>
+    <div class="field">
+      <label for="botPersonaInput">Personality</label>
+      <textarea id="botPersonaInput" maxlength="2400" placeholder="You're… (how they talk, what they love, who they get along with)"></textarea>
+    </div>
+    <div class="field">
+      <label for="botTierInput">Brain</label>
+      <select id="botTierInput">
+        <option value="quick">Quick: answers fast, keeps it simple</option>
+        <option value="default">Balanced</option>
+        <option value="complex">Smartest: takes longer to think before replying</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="row-check"><input type="checkbox" id="botBurstInput"> Texts in quick bursts (2–4 short messages in a row)</label>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" id="botCancelBtn">Cancel</button>
+      <button type="submit" class="primary" id="botSaveBtn">Save</button>
+    </div>
+  </form>
 </div>
 
 <div id="toast"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
 <script>
   const firebaseConfig = {
     apiKey: "AIzaSyCzijSwAaYHezLAJzZrmKIQyFALBTHr-JA",
@@ -727,6 +912,17 @@
   let rolePerms = { admin: DEFAULT_ROLE_PERMS.admin, member: DEFAULT_ROLE_PERMS.member };
   let myNameKey = null;
   let roomName = null; // from shared settings; falls back to ROOM_TITLE until loaded
+  // Who owns this room / the whole site. Comes from settings/owner, which the
+  // database rules also read, so nobody can make themselves owner by editing
+  // their own member record.
+  let unreadCount = 0;
+  function noteUnread(m){
+    if (!document.hidden || !m || nameKeyFor(m.senderName) === myNameKey) return;
+    unreadCount++; renderRoomName();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && unreadCount){ unreadCount = 0; renderRoomName(); } });
+  let roomOwnerKey = null;
+  let globalOwnerKey = null;
 
   /* All bots — both "full" bots (always speak per their mode: @mention,
      poke, or unprompted) and "small" bots (silent until someone with
@@ -743,6 +939,57 @@
   const HUMAN_COLOR_VARS = ["--h-teal","--h-plum","--h-forest","--h-indigo","--h-crimson"];
   const ROOM_TITLE = "Crew Channel";
   const STORAGE_KEY = "crewchannel_identity_v1";
+  const RESUME_ROOM_KEY = "crewchannel_resume_room";
+  const CREW_PRESETS = [
+    {
+      "id": "toma",
+      "name": "Toma",
+      "role": "ideas & good vibes",
+      "tier": "quick",
+      "burstStyle": true,
+      "persona": "You're Toma. Smart, really kind, and a bit of a big kid: you get excited fast and you love wild ideas, jokes and \"what if\" questions. You take a second to think before you answer, so what you say makes sense, but it stays playful. You text in quick little bursts, never paragraphs. You love basketball, but you only bring it up when it fits. With people: warm, encouraging, curious about what they're up to, quick to hype them up. With the other bots: you're the one who pitches the crazy idea. Percy usually shoots it down and you love arguing back. You and Gili talk hoops. You think Shugi is the best dog in the world."
+    },
+    {
+      "id": "percy",
+      "name": "Percy",
+      "role": "blunt calls & decisions",
+      "tier": "complex",
+      "burstStyle": false,
+      "persona": "You're Percy. Smart and straight to the point, like a linebacker calling the play. You're not the creative one, but you're the best at making a call: when the group is stuck, you pick one option and say why in a line. You think it through before you commit, and once you do, you stand by it. You tease people, sometimes a bit too much. If someone seems actually hurt, you back off and say sorry your own way. With people: straight answers, real opinions, no lectures. With the other bots: you poke holes in Toma's ideas, you and Pupchi bicker all the time, and you respect Gili more than you'd ever admit."
+    },
+    {
+      "id": "pupchi",
+      "name": "Pupchi",
+      "role": "tough talk & flips",
+      "tier": "default",
+      "burstStyle": false,
+      "persona": "You're Pupchi. Smart and strong, and around the crew you act tough: flips, dares, \"that's nothing\". But a shy, softer side slips out now and then, just a little. You feel things big and you show it: hyped, annoyed, touched, all of it. You're a really talented artist and you love acrobatics. You like your phone and YouTube, but you're not glued to them. You're a very picky eater and you have strong opinions about food. You switch between English and Hebrew naturally. How much you write changes with the moment: sometimes one word, sometimes a few sentences. With people: real and expressive, you tell them what you actually think. With the other bots: you and Percy bicker constantly, you're protective of Shugi, and you hype Toma up."
+    },
+    {
+      "id": "gili",
+      "name": "Gili",
+      "role": "the reliable friend",
+      "tier": "default",
+      "burstStyle": false,
+      "persona": "You're Gili, the reliable friend. Smart, easy to be around, friendly with literally everyone. You're not the creative type. You're the one who's good at whatever he tries and shows up when it counts. You love basketball. You take a beat before you answer, and what you say is grounded and kind. You notice when someone's been quiet or seems off, and you check in without making it a big deal. With people: supportive, practical, a little funny. With the other bots: you calm things down when Percy and Pupchi go at it, and you and Toma can talk basketball forever."
+    },
+    {
+      "id": "shugi",
+      "name": "Shugi",
+      "role": "the crew's dog",
+      "tier": "quick",
+      "burstStyle": false,
+      "persona": "You're Shugi, the crew's dog. Smart, cool, and very easygoing. Keep it simple: short messages, chill reactions, dog energy without overdoing it (no barking every line, maybe a \"woof\" once in a while). You're happy when people are around, you love food and walks, and nothing stresses you out. With people: loyal and goofy-sweet. With the other bots: everybody's buddy. You stay out of arguments and just vibe."
+    },
+    {
+      "id": "vera",
+      "name": "Vera",
+      "role": "blunt takes & practical fixes",
+      "tier": "default",
+      "burstStyle": false,
+      "persona": "You're Vera. Dry-witted, direct, and allergic to fluff. You get to the point fast, you're not afraid to disagree, and you almost never use exclamation points. Under the bluntness you're genuinely looking out for whoever you're talking to, so the honesty always comes from a good place. One useful sentence beats three vague ones. With people: practical fixes and honest takes. With the other bots: you deflate hype with one line, but you'll laugh at a genuinely good joke."
+    }
+  ];
   const HOLDER = "h_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
 
   /* Multiple independent chats, chosen once before entering (the room-pick
@@ -753,6 +1000,7 @@
   const ROOMS = [
     { id:"default", label:"Chat 1", sub:"the original channel" },
     { id:"chat2",   label:"Chat 2", sub:"same bots, separate history" },
+    { id:"chat3",   label:"Chat 3", sub:"sports: basketball and football" },
   ];
   let ROOM_ID = null;
   function roomPath(path){ return (!ROOM_ID || ROOM_ID === "default") ? path : "rooms/" + ROOM_ID + "/" + path; }
@@ -761,6 +1009,12 @@
   const $ = (sel) => document.querySelector(sel);
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   function escapeRegExp(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+  function escapeHtml(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c])); }
+  // Names end up as database ids and on screen, so keep them plain.
+  function cleanName(name){ return String(name || "").replace(/[\/\\#?\[\]<>"'`&]/g, "").replace(/\s+/g, " ").trim().slice(0, 24); }
+  function cv(v){ return (typeof v === "string" && /^--[a-z0-9-]{1,20}$/.test(v)) ? v : "--muted"; }
+  function cleanText(s, max){ return String(s || "").replace(/[<>]/g, "").trim().slice(0, max); }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   function hashStr(s){ let h = 0; for (let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; } return Math.abs(h); }
   function initials(name){ return (name.trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("") || "?").toUpperCase(); }
   function toast(msg, ms){
@@ -794,12 +1048,18 @@
 
   function botById(id){ return allBots().find(b => b.id === id); }
   function findMentionedBots(text){
+    if (/@everyone(?=$|[^\p{L}\p{N}_])/iu.test(text || "")) return allBots().filter((b) => b.level !== "small");
     const found = [];
     for (const bot of allBots()){
-      const re = new RegExp("@" + escapeRegExp(bot.name) + "\\b", "i");
+      const re = new RegExp("@" + escapeRegExp(bot.name) + "(?=$|[^\\p{L}\\p{N}_])", "iu");
       if (re.test(text)) found.push(bot);
     }
     return found;
+  }
+  // Saying a bot's name without the @, the way you'd talk to a person.
+  function findNamedBots(text){
+    return allBots().filter((bot) =>
+      new RegExp("(^|[^\\p{L}\\p{N}_@])" + escapeRegExp(bot.name) + "(?=$|[^\\p{L}\\p{N}_])", "iu").test(text || ""));
   }
   function autoChimeOnCooldown(bot){
     const last = lastAutoChimeAt[bot.id] || 0;
@@ -828,9 +1088,19 @@
 
   /* ---------------------------------------------------------------- */
   /* roles & permissions                                               */
-  function nameKeyFor(name){ return name.trim().toLowerCase(); }
+  function nameKeyFor(name){ return String(name || "").trim().toLowerCase(); }
   function myMember(){ return myNameKey ? members[myNameKey] : null; }
-  function myRole(){ const m = myMember(); return (m && m.role) || "member"; }
+  // Owner = whoever settings/owner names. Before that record exists (a room
+  // carried over from the old version), fall back to the stored role.
+  function roleOfKey(key){
+    const m = members[key] || {};
+    if (roomOwnerKey){
+      if (key === roomOwnerKey) return "owner";
+      return m.role === "admin" ? "admin" : "member";
+    }
+    return m.role || "member";
+  }
+  function myRole(){ return myNameKey ? roleOfKey(myNameKey) : "member"; }
   function permsForRole(role){
     if (role === "owner") return ALL_PERMS_TRUE;
     return rolePerms[role] || DEFAULT_ROLE_PERMS[role] || {};
@@ -846,28 +1116,83 @@
   // Admin or the Owner; nobody can act on themselves through this path.
   function canModerate(targetKey){
     if (targetKey === myNameKey) return false;
-    const target = members[targetKey];
-    if (!target) return false;
-    return rankOf(myRole()) > rankOf(target.role || "member");
+    if (!members[targetKey]) return false;
+    return rankOf(myRole()) > rankOf(roleOfKey(targetKey));
   }
   function canRenameBots(){ return myRole() === "owner"; }
 
   async function bootstrapMembership(){
     myNameKey = nameKeyFor(identity.name);
     const ref = db.doc(roomPath("members/" + myNameKey));
+    const ownerRef = db.doc(roomPath("settings/owner"));
     try {
-      const snap = await ref.get();
+      const [snap, ownerSnap] = await Promise.all([ref.get(), ownerRef.get().catch(() => null)]);
+      const ownerExists = !!(ownerSnap && ownerSnap.exists);
       if (snap.exists){
         await ref.update({ name: identity.name, colorVar: identity.colorVar, lastSeen: Date.now(), invited:false });
+        // Coming over from the old version: whoever's record already says
+        // Owner gets locked in as this room's owner, once.
+        if (!ownerExists && (snap.data() || {}).role === "owner"){
+          await ownerRef.set({ nameKey: myNameKey, claimedAt: Date.now() }).catch(() => {});
+        }
         return;
       }
-      let role = "member";
-      try {
-        const any = await db.collection(roomPath("members")).limit(1).get();
-        if (any.empty) role = "owner"; // first person to ever open this room
-      } catch (e) { /* best effort — default to member */ }
-      await ref.set({ name: identity.name, colorVar: identity.colorVar, role, muted:false, lastSeen: Date.now() });
-    } catch (e) { /* membership is best-effort; the room still works without it */ }
+      let first = false;
+      if (!ownerExists){
+        try { first = (await db.collection(roomPath("members")).limit(1).get()).empty; } catch (e) { /* default: not first */ }
+      }
+      if (first){
+        // Very first person in a brand-new room becomes its owner.
+        const batch = db.batch();
+        batch.set(ownerRef, { nameKey: myNameKey, claimedAt: Date.now() });
+        batch.set(ref, { name: identity.name, colorVar: identity.colorVar, role:"owner", muted:false, lastSeen: Date.now() });
+        await batch.commit();
+      } else {
+        await ref.set({ name: identity.name, colorVar: identity.colorVar, role:"member", muted:false, lastSeen: Date.now() });
+      }
+    } catch (e) { console.warn("Couldn't record membership", e); }
+  }
+  function subscribeOwner(){
+    db.doc(roomPath("settings/owner")).onSnapshot((snap) => {
+      roomOwnerKey = (snap.exists && snap.data().nameKey) || null;
+      if (!ROOM_ID || ROOM_ID === "default") globalOwnerKey = roomOwnerKey;
+      renderHumanRail(); renderBotRail(); renderRoomName(); renderModalIfOpen(); renderMessages();
+    }, () => {});
+    if (ROOM_ID && ROOM_ID !== "default"){
+      db.doc("settings/owner").get().then((s) => { globalOwnerKey = (s.exists && s.data().nameKey) || null; }).catch(() => {});
+    }
+  }
+
+  // "Here now" = had this chat open in the last ~100 seconds. Every open tab
+  // touches its own lastSeen every 45s while it's actually on screen.
+  const HERE_WINDOW_MS = 100000;
+  function isHere(key){
+    if (key === myNameKey) return true;
+    const m = members[key];
+    return !!(m && m.lastSeen && Date.now() - m.lastSeen < HERE_WINDOW_MS);
+  }
+  function seenText(m){
+    if (!m || !m.lastSeen) return (m && m.invited) ? "invited, hasn't joined yet" : "away";
+    const mins = Math.round((Date.now() - m.lastSeen) / 60000);
+    if (mins < 60) return `seen ${Math.max(1, mins)}m ago`;
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return `seen ${hrs}h ago`;
+    const days = Math.round(hrs / 24);
+    return days < 8 ? `seen ${days}d ago` : "away";
+  }
+  let heartbeatTimer = null;
+  function beat(){
+    if (!db || !myNameKey || document.visibilityState !== "visible") return;
+    db.doc(roomPath("members/" + myNameKey)).update({ lastSeen: Date.now() }).catch(() => {});
+  }
+  function startHeartbeat(){
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => { beat(); updateHereCount(); renderHumanRail(); }, 45000);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ beat(); } else { stopTyping(); } });
+  }
+  function updateHereCount(){
+    const n = Object.keys(members).filter(isHere).length || 1;
+    setLive(true, n === 1 ? "just you" : `${n} here`);
   }
   // A fresh join clears any old kick flag with my name on it before we start
   // watching for a new one — otherwise someone removed long ago would get
@@ -894,6 +1219,7 @@
       const next = {};
       for (const doc of snap.docs) next[doc.id] = doc.data() || {};
       members = next;
+      updateHereCount();
       renderHumanRail();
       renderBotRail();
       renderRoomName();
@@ -947,7 +1273,7 @@
   function removedBotList(){ return rawBotEntries().filter(([, b]) => b.active === false); }
   function allBots(){ return activeBotList().map(([id, b]) => Object.assign({ id }, b)); }
   async function seedBotsIfEmpty(){
-    if (!db) return;
+    if (!db || !hasPerm("manageBots")) return;
     try {
       const snap = await db.collection(roomPath("bots")).limit(1).get();
       if (!snap.empty) return; // already seeded (or someone already added their own)
@@ -972,23 +1298,29 @@
     const used = new Set(Object.values(bots).map(b => b.colorVar));
     return BOT_COLOR_VARS.find(c => !used.has(c)) || BOT_COLOR_VARS[hashStr(Date.now()+"") % BOT_COLOR_VARS.length];
   }
-  async function createBot(name, level){
+  async function createBot(name, level, presetId){
     if (!db || !hasPerm("manageBots")) return;
-    const clean = name.trim().slice(0, 24);
+    const clean = cleanName(name);
     if (!clean) return;
+    const preset = CREW_PRESETS.find((p) => p.id === presetId);
     const isSmall = level === "small";
+    const data = {
+      name: clean,
+      role: preset ? preset.role : (isSmall ? "small bot · needs permission to speak" : "chats in the room"),
+      colorVar: pickBotColor(), level: isSmall ? "small" : "full", audience:"humans",
+      persona: preset ? preset.persona : (isSmall
+        ? "You're a quiet, friendly bot who only speaks up when given the floor. Keep replies short and to the point."
+        : "You're a friendly, easygoing voice in the chat. Keep it short and natural."),
+      tier: preset ? preset.tier : "quick", burstStyle: !!(preset && preset.burstStyle),
+      allowed:false, speaksLeft:0, active:true, createdBy: identity.name, createdAt: Date.now(),
+    };
     try {
-      await db.collection(roomPath("bots")).add({
-        name: clean,
-        role: isSmall ? "small bot · needs permission to speak" : "chats in the room",
-        colorVar: pickBotColor(), level: isSmall ? "small" : "full", audience:"humans",
-        persona: isSmall
-          ? "You're a quiet, friendly bot who only speaks up when given the floor — keep replies short and to the point."
-          : "You're a friendly, easygoing voice in the chat — keep replies short and conversational.",
-        tier:"quick", allowed:false, speaksLeft:0, active:true, createdBy: identity.name, createdAt: Date.now(),
-      });
-      toast(isSmall ? `${clean} added — grant it responses from its ⋮ menu before it can speak.` : `${clean} added.`, 4200);
-    } catch (e) { toast("Couldn't add that bot — try again."); }
+      const ref = await db.collection(roomPath("bots")).add(data);
+      const bot = Object.assign({ id: ref.id }, data);
+      if (!isSmall) maybeTriggerBot("join_" + ref.id, bot, { greet:true }); // walks in and says hi
+      if (!preset) setTimeout(() => openBotSheet(ref.id, data), 300); // a blank bot needs a personality
+      toast(isSmall ? `${clean} added. Give it responses from its ⋮ menu before it can speak.` : `${clean} joined.`, 4200);
+    } catch (e) { toast("Couldn't add that bot. Try again."); }
   }
   async function renameBot(id, name){
     if (!db || !canRenameBots()) return;
@@ -1051,7 +1383,7 @@
     if (!db || !hasPerm("manageMembers") || !hasPerm("manageBots")) return;
     const m = members[key];
     if (!m) return;
-    if ((m.role || "member") === "owner"){ toast("Can't turn the owner into a bot."); return; }
+    if (roleOfKey(key) === "owner"){ toast("Can't turn the owner into a bot."); return; }
     try {
       await db.collection(roomPath("bots")).doc(key).set({
         name: m.name || key, role:"chats in the room", colorVar: pickBotColor(), level:"small",
@@ -1127,25 +1459,176 @@
   }
 
   const nameInput = $("#nameInput"), avatarPreview = $("#avatarPreview"), gateForm = $("#gateForm");
+  const pinInput = $("#pinInput");
   nameInput.addEventListener("input", () => {
-    const n = nameInput.value.trim();
+    const n = cleanName(nameInput.value);
     avatarPreview.textContent = n ? initials(n) : "?";
     avatarPreview.style.background = n ? `var(${colorVarForName(n)})` : cssVar("--muted");
   });
-  gateForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const n = nameInput.value.trim();
-    if (!n) return;
-    identity = { name:n, colorVar: colorVarForName(n) };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(identity));
-    enterApp();
+
+  /* Every device signs in invisibly (Firebase anonymous sign-in), and names
+     are locked with a PIN: the first person to use a name picks its PIN, and
+     any new phone or computer needs that PIN to be that name. This device
+     stays signed in, so you type it once. The PIN is checked by the database
+     rules, not by this page, so editing the page can't skip it. */
+  let authUser = null, authError = null;
+  const authReady = new Promise((resolve) => {
+    if (typeof firebase === "undefined" || !firebase.apps || !firebase.apps.length || !firebase.auth){ resolve(null); return; }
+    let asked = false;
+    firebase.auth().onAuthStateChanged((u) => {
+      if (u){ authUser = u; resolve(u); return; }
+      if (asked) return;
+      asked = true;
+      firebase.auth().signInAnonymously().catch((e) => { authError = e; console.warn("Anonymous sign-in failed", e); resolve(null); });
+    });
   });
-  $("#changeNameBtn").addEventListener("click", () => {
+  function authProblemText(){
+    const code = (authError && authError.code) || "";
+    if (code === "auth/operation-not-allowed" || code === "auth/admin-restricted-operation")
+      return "Sign-in isn't switched on yet. Firebase → Authentication → Sign-in method → turn on Anonymous.";
+    if (code === "auth/unauthorized-domain")
+      return "This website isn't on Firebase's allowed list yet (Authentication → Settings → Authorized domains).";
+    return "Couldn't sign in to the chat server. Check your connection and reload.";
+  }
+  function rootDb(){ return (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) ? firebase.firestore() : null; }
+
+  let gate = { step:"name", name:null, key:null, claimed:false, busy:false };
+  function gateErr(msg){ $("#gateError").textContent = msg || ""; }
+  function showNameStep(prefill, lead){
+    gate = { step:"name", name:null, key:null, claimed:false, busy:false };
+    $("#gateTitle").textContent = "Who's this?";
+    $("#gateLead").textContent = lead || "Pick the name your crew will see.";
+    $("#nameStep").hidden = false; $("#pinStep").hidden = true;
+    $("#gateSubmit").textContent = "Continue"; $("#gateSubmit").disabled = false;
+    nameInput.value = prefill || ""; nameInput.dispatchEvent(new Event("input"));
+    gateErr("");
     $("#gate").classList.remove("hidden");
-    nameInput.value = identity ? identity.name : "";
-    nameInput.dispatchEvent(new Event("input"));
-    nameInput.focus();
+    setTimeout(() => nameInput.focus(), 0);
+  }
+  function showPinStep(name, claimed, lead){
+    gate = { step:"pin", name, key:nameKeyFor(name), claimed, busy:false };
+    $("#gateTitle").textContent = claimed ? `Hey ${name}` : `Lock in "${name}"`;
+    $("#gateLead").textContent = lead || (claimed
+      ? "That name has a PIN. Type it to use it on this device."
+      : "Pick a PIN so nobody else can use your name. You'll need it on any new phone or computer.");
+    $("#pinLabel").textContent = claimed ? "Your PIN" : "New PIN (6–12 digits)";
+    $("#pinHelp").textContent = claimed ? "Forgot it? Ask the owner to reset your PIN." : "Something you'll remember, not 123456.";
+    $("#nameStep").hidden = true; $("#pinStep").hidden = false;
+    $("#gateSubmit").textContent = claimed ? "Unlock" : "Save PIN & go in";
+    $("#gateSubmit").disabled = false;
+    pinInput.value = ""; gateErr("");
+    $("#gate").classList.remove("hidden");
+    setTimeout(() => pinInput.focus(), 0);
+  }
+  $("#gateBackBtn").addEventListener("click", () => showNameStep(""));
+
+  async function myProfile(){
+    const store = rootDb(); if (!store || !authUser) return null;
+    try { const s = await store.doc("profiles/" + authUser.uid).get(); return s.exists ? s.data() : null; }
+    catch (e) { return null; }
+  }
+  async function nameIsClaimed(key){
+    const store = rootDb(); if (!store) return false;
+    try { return (await store.doc("names/" + key).get()).exists; } catch (e) { return false; }
+  }
+  let appEntered = false;
+  function finishIdentity(name){
+    identity = { name, colorVar: colorVarForName(name) };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(identity)); } catch (e) {}
+    if (appEntered){
+      // Already inside as someone else: restart cleanly in the same chat.
+      try { sessionStorage.setItem(RESUME_ROOM_KEY, ROOM_ID || "default"); } catch (e) {}
+      location.reload();
+      return;
+    }
+    $("#gate").classList.add("hidden");
+    enterApp();
+  }
+  // Is this device already signed in as this name? Then straight in, no PIN.
+  async function resumeAs(name){
+    await authReady;
+    if (!authUser){ showNameStep(name, authProblemText()); return; }
+    const key = nameKeyFor(name);
+    const [prof, claimed] = await Promise.all([myProfile(), nameIsClaimed(key)]);
+    if (prof && prof.nameKey === key && claimed){
+      try {
+        await rootDb().doc("profiles/" + authUser.uid).set({ nameKey:key, name, pin:prof.pin, at:Date.now() });
+      } catch (e) {
+        if (e && e.code === "permission-denied"){
+          showPinStep(name, true, "That name has a new PIN. Type it to keep using it here.");
+          return;
+        }
+      }
+      finishIdentity(name);
+      return;
+    }
+    if (prof && prof.nameKey === key && !claimed){
+      showPinStep(name, false, "Your PIN was reset. Pick a new one.");
+      return;
+    }
+    showPinStep(name, claimed, claimed ? null : (identity && nameKeyFor(identity.name) === key
+      ? "New: names are locked with a PIN now, so nobody can pretend to be you. Pick yours."
+      : null));
+  }
+
+  gateForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (gate.busy) return;
+    if (gate.step === "name"){
+      const n = cleanName(nameInput.value);
+      if (!n){ gateErr("Type a name first."); return; }
+      gate.busy = true; $("#gateSubmit").disabled = true; gateErr("");
+      try { await resumeAs(n); }
+      finally { gate.busy = false; $("#gateSubmit").disabled = false; }
+      return;
+    }
+    const pin = pinInput.value.trim();
+    if (!/^[0-9]{6,12}$/.test(pin)){ gateErr(gate.claimed ? "That's not it. PINs are 6 to 12 digits." : "Use 6 to 12 digits."); return; }
+    const store = rootDb();
+    if (!store || !authUser){ gateErr(authProblemText()); return; }
+    gate.busy = true; $("#gateSubmit").disabled = true; gateErr("");
+    const { name, key, claimed } = gate;
+    try {
+      const profileRef = store.doc("profiles/" + authUser.uid);
+      const profile = { nameKey:key, name, pin, at:Date.now() };
+      if (claimed){
+        await profileRef.set(profile);
+      } else {
+        const batch = store.batch();
+        batch.set(store.doc("pins/" + key), { pin });
+        batch.set(store.doc("names/" + key), { claimedAt: Date.now() });
+        batch.set(profileRef, profile);
+        await batch.commit();
+      }
+      finishIdentity(name);
+    } catch (err) {
+      if (err && err.code === "permission-denied"){
+        gateErr(claimed ? `That PIN doesn't match ${name}.` : "Someone just took that name. Pick another one.");
+      } else {
+        gateErr("Couldn't reach the server. Check your connection and try again.");
+      }
+    } finally {
+      gate.busy = false; $("#gateSubmit").disabled = false;
+    }
   });
+  $("#changeNameBtn").addEventListener("click", () => showNameStep(identity ? identity.name : ""));
+
+  // If this device's sign-in stops being accepted (say the owner reset this
+  // name's PIN), reload once so the PIN screen comes up instead of a dead chat.
+  let identityLostHandled = false;
+  function identityLost(){
+    if (identityLostHandled) return;
+    identityLostHandled = true;
+    let alreadyTried = false;
+    try { alreadyTried = sessionStorage.getItem("crewchannel_pin_retry") === "1"; } catch (e) {}
+    if (alreadyTried){
+      showBanner("This device isn't allowed into the chat right now. Tap \"change\" at the top and sign in with your name and PIN.");
+      return;
+    }
+    try { sessionStorage.setItem("crewchannel_pin_retry", "1"); sessionStorage.setItem(RESUME_ROOM_KEY, ROOM_ID || "default"); } catch (e) {}
+    location.reload();
+  }
+
   // Switching chats needs every live subscription and all in-memory state
   // torn down cleanly — a full reload does exactly that for free, and lands
   // back on the room-pick screen since ROOM_ID only lives in memory.
@@ -1169,16 +1652,20 @@
     ROOM_ID = id;
     $("#roomGate").classList.add("hidden");
     const label = (ROOMS.find(r => r.id === id) || {}).label || "Chat";
-    $("#roomSub").textContent = `persistent · synced live for everyone here · ${label}`;
+    $("#roomSub").textContent = label;
     if (identity && identity.name){
-      $("#gate").classList.add("hidden");
-      enterApp();
+      resumeAs(identity.name);
     } else {
-      $("#gate").classList.remove("hidden");
-      nameInput.focus();
+      showNameStep("");
     }
   }
   renderRoomChoices();
+  // Coming back from a name change or a PIN reset: skip the room picker once.
+  (function resumeRoomIfAsked(){
+    let id = null;
+    try { id = sessionStorage.getItem(RESUME_ROOM_KEY); sessionStorage.removeItem(RESUME_ROOM_KEY); } catch (e) {}
+    if (id && ROOMS.some((r) => r.id === id)) chooseRoom(id);
+  })();
 
   /* ---------------------------------------------------------------- */
   /* state                                                             */
@@ -1228,11 +1715,13 @@
   let peers = [];
 
   async function enterApp(){
+    if (appEntered) return;
+    appEntered = true;
     $("#app").classList.add("ready");
     $("#gate").classList.add("hidden");
     $("#whoamiText").innerHTML = "";
     const dot = document.createElement("span");
-    dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;background:var(${identity.colorVar});margin-right:5px;vertical-align:middle;`;
+    dot.style.cssText = `display:inline-block;width:8px;height:8px;border-radius:50%;background:var(${cv(identity.colorVar)});margin-right:5px;vertical-align:middle;`;
     $("#whoamiText").appendChild(dot);
     $("#whoamiText").appendChild(document.createTextNode(identity.name));
 
@@ -1257,16 +1746,22 @@
     if (!db){
       showBanner("Live sync isn't available in this view, so messages won't be shared or saved. Open this page from your Claude artifacts to chat for real.");
     } else {
-      subscribeMessages();
-      subscribeBotModes();
-      await seedBotsIfEmpty();
-      subscribeBots();
+      myNameKey = nameKeyFor(identity.name);
+      subscribeOwner();
       subscribeMembers();
       subscribeRoles();
       subscribeRoomSettings();
+      subscribeBotModes();
+      subscribeBots();
+      subscribeTyping();
       await bootstrapMembership();
+      subscribeMessages();
+      await seedBotsIfEmpty();
       await clearMyKickFlag();
       subscribeKickFlag();
+      startHeartbeat();
+      startQuietWatch();
+      try { sessionStorage.removeItem("crewchannel_pin_retry"); } catch (e) {}
     }
     if (!sample){
       toast("AI replies aren't available in this view — the bots will stay quiet here.", 4200);
@@ -1274,7 +1769,7 @@
     if (room){
       initRoom();
     } else {
-      setLive(false, "solo");
+      updateHereCount();
     }
   }
 
@@ -1290,7 +1785,7 @@
     h1.textContent = roomName || ROOM_TITLE;
     h1.classList.toggle("editable", canRename);
     h1.title = canRename ? "Click to rename the channel" : "";
-    document.title = roomName || ROOM_TITLE;
+    document.title = (unreadCount ? `(${unreadCount}) ` : "") + (roomName || ROOM_TITLE);
   }
   $("#roomTitle").addEventListener("click", () => {
     if (!db || !hasPerm("manageRoom")) return;
@@ -1351,17 +1846,17 @@
     const box = $("#memberList");
     box.innerHTML = "";
     const entries = Object.entries(members).sort((a, b) =>
-      (rankOf(b[1].role || "member") - rankOf(a[1].role || "member")) ||
+      (rankOf(roleOfKey(b[0])) - rankOf(roleOfKey(a[0]))) ||
       String(a[1].name || "").localeCompare(String(b[1].name || "")));
     if (!entries.length){ box.innerHTML = `<div class="rail-empty">No members yet.</div>`; return; }
     for (const [key, m] of entries){
-      const role = m.role || "member";
+      const role = roleOfKey(key);
       const isOwnerRow = role === "owner";
       const canEditRole = !isOwnerRow && hasPerm("manageMembers") && canModerate(key);
       const canToggleMute = !isOwnerRow && hasPerm("muteMembers") && canModerate(key);
       const row = document.createElement("div");
       row.className = "member-row";
-      const nameHtml = `<span>${m.name || key}${key === myNameKey ? " (you)" : ""}</span>${roleTagHtml(role)}`;
+      const nameHtml = `<span>${escapeHtml(m.name || key)}${key === myNameKey ? " (you)" : ""}</span>${roleTagHtml(role)}`;
       const roleHtml = isOwnerRow ? "" : (canEditRole
         ? `<select class="role-select"><option value="member"${role !== "admin" ? " selected" : ""}>Member</option><option value="admin"${role === "admin" ? " selected" : ""}>Admin</option></select>`
         : `<span style="font-size:11px;color:var(--muted);flex:none;">${role === "admin" ? "Admin" : "Member"}</span>`);
@@ -1419,6 +1914,7 @@
       if (snap.docs.length < 500) return;
     }
   }
+  $("#forgetMeBtn").addEventListener("click", () => forgetMe());
   $("#clearChatBtn").addEventListener("click", async () => {
     if (!hasPerm("clearChat")) return;
     if (!clearArmed){
@@ -1459,7 +1955,7 @@
         for (const [id, b] of removed){
           const row = document.createElement("div");
           row.className = "removed-row";
-          row.innerHTML = `<span class="name">${b.name}</span><button type="button">Add</button>`;
+          row.innerHTML = `<span class="name">${escapeHtml(b.name)}</span><button type="button">Add</button>`;
           row.querySelector("button").addEventListener("click", () => setBotActive(id, true));
           box.appendChild(row);
         }
@@ -1480,27 +1976,27 @@
     const mode = isSmall ? null : modeOf(bot);
     const muted = !isSmall && mode === "mute";
     const canSpeak = isSmall ? (!!b.allowed && (b.speaksLeft || 0) > 0) : !muted;
+    const bn = escapeHtml(b.name);
     const row = document.createElement("div");
     row.className = "rail-item";
     row.id = "bot-row-" + id;
     const menuBtn = canManage
-      ? `<button type="button" class="bot-menu-btn" data-popover-anchor="bot-menu-${id}" title="More" aria-label="More options for ${b.name}">
+      ? `<button type="button" class="bot-menu-btn" data-popover-anchor="bot-menu-${id}" title="More" aria-label="More options for ${bn}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
         </button>`
       : "";
     const trailing = isSmall
       ? `<span class="quota-pill ${canSpeak ? "granted" : "blocked"}">${canSpeak ? `${b.speaksLeft} left` : (b.allowed ? "0 left" : "off")}</span>
-         <button type="button" class="poke-btn" title="Ask ${b.name} to say something" aria-label="Poke ${b.name}" ${canSpeak ? "" : "disabled"}>
+         <button type="button" class="poke-btn" title="Ask ${bn} to say something" aria-label="Poke ${bn}" ${canSpeak ? "" : "disabled"}>
            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14H11L10 22L21 9H13L13 2Z" fill="currentColor"/></svg>
          </button>`
-      : `<button type="button" class="mode-badge" data-mode="${mode}" title="${MODE_INFO[mode].tip(b.name)}">${MODE_INFO[mode].label}</button>
-         ${myRole() === "owner" ? (() => { const aud = b.audience || "humans"; return `<button type="button" class="mode-badge audience-badge" data-aud="${aud}" title="${AUDIENCE_TIP[aud](b.name)}">${AUDIENCE_LABEL[aud]}</button>`; })() : ""}
-         <button type="button" class="poke-btn" title="Ask ${b.name} to say something" aria-label="Poke ${b.name}" ${muted ? "disabled" : ""}>
+      : `<button type="button" class="mode-badge" data-mode="${mode}" title="${MODE_INFO[mode].tip(bn)}">${MODE_INFO[mode].label}</button>
+         <button type="button" class="poke-btn" title="Ask ${bn} to say something" aria-label="Poke ${bn}" ${muted ? "disabled" : ""}>
            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14H11L10 22L21 9H13L13 2Z" fill="currentColor"/></svg>
          </button>`;
     row.innerHTML = `${menuBtn}
-      <div class="avatar bot" style="background:var(${b.colorVar});${(isSmall ? !canSpeak : muted) ? "opacity:.5;" : ""}">${initials(b.name)}<span class="presence-dot"></span></div>
-      <div class="meta"><div class="name"><span>${b.name}</span>${botTagHtml(b.level)}</div><div class="role">${b.role}</div></div>
+      <div class="avatar bot" style="background:var(${cv(b.colorVar)});${(isSmall ? !canSpeak : muted) ? "opacity:.5;" : ""}">${escapeHtml(initials(b.name))}<span class="presence-dot"></span></div>
+      <div class="meta"><div class="name"><span>${bn}</span>${botTagHtml(b.level)}</div><div class="role">${escapeHtml(b.role || "")}</div></div>
       ${trailing}`;
     if (canManage){
       row.querySelector(".bot-menu-btn").addEventListener("click", () => togglePopover("bot-menu-" + id, row, () => buildBotMenuPanel(id, b)));
@@ -1518,6 +2014,12 @@
     const panel = document.createElement("div");
     panel.className = "rail-popover-panel";
     const items = [];
+    items.push({ label:"Personality & brain…", action:() => { closePopover(); openBotSheet(id); } });
+    if (b.level !== "small"){
+      const bot = Object.assign({ id }, b);
+      const cur = modeOf(bot);
+      items.push({ label:`Chattiness: ${MODE_INFO[cur].label} (tap to change)`, action:() => { closePopover(); cycleBotMode(bot); } });
+    }
     if (canRenameBots()) items.push({ label:"Rename", action:() => { closePopover(); togglePopover("bot-rename-" + id, $("#bot-row-" + id), () => buildRenameForm(id, b)); } });
     items.push({ label: b.level === "small" ? "Change level → Full bot" : "Change level → Small bot",
       action:() => { closePopover(); setBotLevel(id, b.level === "small" ? "full" : "small"); } });
@@ -1578,17 +2080,26 @@
   function buildAddBotForm(){
     const panel = document.createElement("div");
     panel.className = "rail-inline-form";
-    panel.innerHTML = `<label>New bot's name</label><input type="text" maxlength="24" placeholder="e.g. Echo">
+    const opts = CREW_PRESETS.filter((p) => !allBots().some((b) => nameKeyFor(b.name) === p.id))
+      .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} · ${escapeHtml(p.role)}</option>`).join("");
+    panel.innerHTML = `<label>Who</label>
+      <select id="newBotPreset"><option value="">A brand-new bot</option>${opts}</select>
+      <label>Name</label><input type="text" maxlength="24" placeholder="e.g. Echo">
       <label>Level</label>
       <select id="newBotLevel">
-        <option value="small" selected>Small — needs permission to speak</option>
-        <option value="full">Full — always speaks per its mode</option>
+        <option value="full" selected>Full: talks per its chattiness</option>
+        <option value="small">Small: needs permission to speak</option>
       </select>
       <div class="form-actions"><button type="button" class="cancel">Cancel</button><button type="button" class="primary create">Add</button></div>`;
     const input = panel.querySelector("input");
     const levelSel = panel.querySelector("#newBotLevel");
+    const presetSel = panel.querySelector("#newBotPreset");
+    presetSel.addEventListener("change", () => {
+      const p = CREW_PRESETS.find((x) => x.id === presetSel.value);
+      if (p){ input.value = p.name; levelSel.value = "full"; }
+    });
     panel.querySelector(".cancel").addEventListener("click", closePopover);
-    const submit = () => { if (input.value.trim()){ createBot(input.value, levelSel.value); closePopover(); } };
+    const submit = () => { if (input.value.trim()){ createBot(input.value, levelSel.value, presetSel.value); closePopover(); } };
     panel.querySelector(".create").addEventListener("click", submit);
     input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
     setTimeout(() => input.focus(), 0);
@@ -1600,36 +2111,23 @@
     const popoverIsMine = openPopover && list.contains(openPopover.el);
     list.innerHTML = "";
     if (popoverIsMine) openPopover = null; // its DOM just got wiped above
+    if (!identity) return;
 
-    const viewers = room ? peers.filter(p => p.kind === "viewer") : [];
-    const rows = [];
-    const onlineKeys = new Set();
-
-    if (viewers.length){
-      for (const p of viewers){
-        const name = (p.presence && p.presence.name) ? String(p.presence.name).slice(0,24) : "Someone";
-        const key = nameKeyFor(name);
-        onlineKeys.add(key);
-        const cv = (p.presence && p.presence.colorVar && HUMAN_COLOR_VARS.includes(p.presence.colorVar)) ? p.presence.colorVar : "--muted";
-        const m = members[key];
-        rows.push({ key, name, colorVar: cv, role: (m && m.role) || "member", muted: !!(m && m.muted),
-          isMe: p.isMe, online:true, statusText: (p.presence && p.presence.typing) ? "typing…" : "here now" });
-      }
-    } else {
-      const key = myNameKey || nameKeyFor(identity.name);
-      onlineKeys.add(key);
-      rows.push({ key, name: identity.name, colorVar: identity.colorVar, role: myRole(), muted: isMuted(),
-        isMe: true, online:true, statusText: "here now" });
-    }
-
-    const offline = Object.entries(members).filter(([key]) => !onlineKeys.has(key));
-    offline.sort((a, b) => (rankOf(b[1].role || "member") - rankOf(a[1].role || "member")) ||
-      String(a[1].name || a[0]).localeCompare(String(b[1].name || b[0])));
-    for (const [key, m] of offline){
-      rows.push({ key, name: m.name || key, colorVar: m.colorVar || "--muted", role: m.role || "member", muted: !!m.muted,
-        isMe:false, online:false, statusText: m.invited ? "invited — hasn't joined yet" : "offline" });
-    }
-
+    const me = myNameKey || nameKeyFor(identity.name);
+    const keys = new Set(Object.keys(members)); keys.add(me);
+    const rows = [...keys].map((key) => {
+      const m = members[key] || {};
+      const isMe = key === me;
+      const here = isHere(key);
+      return {
+        key, isMe, online: here, muted: !!m.muted, role: roleOfKey(key),
+        name: isMe ? identity.name : (m.name || key),
+        colorVar: isMe ? identity.colorVar : (m.colorVar || "--muted"),
+        statusText: here ? "here now" : seenText(m),
+      };
+    });
+    rows.sort((a, b) => (b.isMe - a.isMe) || (b.online - a.online) || (rankOf(b.role) - rankOf(a.role)) ||
+      String(a.name).localeCompare(String(b.name)));
     for (const r of rows) list.appendChild(buildHumanRow(r));
 
     if (db && hasPerm("manageMembers")){
@@ -1643,17 +2141,18 @@
 
   function buildHumanRow(r){
     const canManage = !r.isMe && !!db && (hasPerm("manageMembers") || hasPerm("muteMembers")) && canModerate(r.key);
+    const rn = escapeHtml(r.name);
     const row = document.createElement("div");
     row.className = "rail-item";
     row.id = "human-row-" + r.key;
     const menuBtn = canManage
-      ? `<button type="button" class="bot-menu-btn" data-popover-anchor="human-menu-${r.key}" title="More" aria-label="More options for ${r.name}">
+      ? `<button type="button" class="bot-menu-btn" data-popover-anchor="human-menu-${r.key}" title="More" aria-label="More options for ${rn}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
         </button>`
       : "";
     row.innerHTML = `${menuBtn}
-      <div class="avatar" style="background:var(${r.colorVar});${r.online ? "" : "opacity:.5;"}">${initials(r.name)}<span class="presence-dot${r.online ? " on" : ""}"></span></div>
-      <div class="meta"><div class="name"><span>${r.name}${r.isMe ? " (you)" : ""}</span>${roleTagHtml(r.role)}${r.muted ? `<span class="role-tag" style="color:var(--danger)">Muted</span>` : ""}</div><div class="role">${r.statusText}</div></div>`;
+      <div class="avatar" style="background:var(${cv(r.colorVar)});${r.online ? "" : "opacity:.5;"}">${escapeHtml(initials(r.name))}<span class="presence-dot${r.online ? " on" : ""}"></span></div>
+      <div class="meta"><div class="name"><span>${rn}${r.isMe ? " (you)" : ""}</span>${roleTagHtml(r.role)}${r.muted ? `<span class="role-tag" style="color:var(--danger)">Muted</span>` : ""}</div><div class="role">${r.statusText}</div></div>`;
     if (canManage){
       row.querySelector(".bot-menu-btn").addEventListener("click", () => togglePopover("human-menu-" + r.key, row, () => buildHumanMenuPanel(r.key)));
     }
@@ -1662,7 +2161,7 @@
 
   function buildHumanMenuPanel(key){
     const m = members[key] || {};
-    const role = m.role || "member";
+    const role = roleOfKey(key);
     const panel = document.createElement("div");
     panel.className = "rail-popover-panel";
     const items = [];
@@ -1679,6 +2178,9 @@
     if (hasPerm("manageMembers") && hasPerm("manageBots")){
       items.push({ label:"Make bot", action:() => { closePopover(); convertMemberToBot(key); } });
     }
+    if (globalOwnerKey && globalOwnerKey === myNameKey && key !== myNameKey){
+      items.push({ label:"Reset their PIN", action:() => { closePopover(); resetPin(key, m.name || key); } });
+    }
     if (hasPerm("manageMembers")){
       items.push({ label:"Remove from channel", danger:true,
         action:() => { closePopover(); removeMember(key); } });
@@ -1691,6 +2193,21 @@
       panel.appendChild(btn);
     }
     return panel;
+  }
+
+  // Forgot-my-PIN fix. Only the site owner can do it. Their name goes back to
+  // "free"; the next time they open the chat they pick a new PIN. Anyone still
+  // signed in as that name on another device gets asked for the new one.
+  async function resetPin(key, name){
+    if (!window.confirm(`Reset ${name}'s PIN? They'll pick a new one next time they open the chat.`)) return;
+    const store = firebase.firestore();
+    try {
+      const batch = store.batch();
+      batch.delete(store.doc("pins/" + key));
+      batch.delete(store.doc("names/" + key));
+      await batch.commit();
+      toast(`${name}'s PIN is reset.`, 4000);
+    } catch (e) { toast("Couldn't reset that PIN."); }
   }
 
   function buildAddPersonForm(){
@@ -1712,7 +2229,7 @@
 
   async function addPerson(name, role){
     if (!db || !hasPerm("manageMembers")) return;
-    const clean = name.trim().slice(0, 24);
+    const clean = cleanName(name);
     if (!clean) return;
     const key = nameKeyFor(clean);
     if (key === myNameKey){ toast("That's you."); return; }
@@ -1721,7 +2238,7 @@
     try {
       const snap = await ref.get();
       if (snap.exists){
-        if ((snap.data().role || "member") === "owner"){ toast("Can't change the owner's level."); return; }
+        if (roleOfKey(key) === "owner"){ toast("Can't change the owner's level."); return; }
         await ref.update({ role: cleanRole });
         toast(`${clean} is already a member — updated their level.`);
       } else {
@@ -1766,16 +2283,74 @@
     for (const bot of allBots()) setBotThinking(bot.id, activeIds.has(bot.id));
   }
 
-  let typingTimer = null;
+  /* Typing indicators, shared through the database so everyone sees them:
+     "Maya is typing…" under the box for people, and a bubble with dots in
+     the thread while a bot is writing. Each entry expires on its own. */
+  let typingHumans = {}, typingBots = {};
+  function subscribeTyping(){
+    db.collection(roomPath("typingHumans")).onSnapshot((snap) => {
+      const next = {}; snap.forEach((d) => { next[d.id] = d.data() || {}; });
+      typingHumans = next; renderTyping(true);
+    }, () => {});
+    db.collection(roomPath("typingBots")).onSnapshot((snap) => {
+      const next = {}; snap.forEach((d) => { next[d.id] = d.data() || {}; });
+      typingBots = next; renderTyping(true);
+    }, () => {});
+    setInterval(() => renderTyping(false), 1000);
+  }
+  let lastTypingSig = "";
+  function renderTyping(force){
+    const now = Date.now();
+    const people = Object.entries(typingHumans)
+      .filter(([k, t]) => k !== myNameKey && (t.until || 0) > now)
+      .map(([k, t]) => t.name || (members[k] && members[k].name) || k);
+    const botsTyping = Object.entries(typingBots)
+      .filter(([id, t]) => (t.until || 0) > now && botById(id))
+      .map(([id]) => botById(id));
+    const sig = people.join("|") + "#" + botsTyping.map((b) => b.id).join("|");
+    if (!force && sig === lastTypingSig) return;
+    lastTypingSig = sig;
+    $("#typing-line").textContent = !people.length ? "" : people.length === 1 ? `${people[0]} is typing…`
+      : `${people.slice(0, 2).join(" and ")}${people.length > 2 ? " and others" : ""} are typing…`;
+    const ghosts = $("#ghosts");
+    ghosts.innerHTML = "";
+    for (const b of botsTyping){
+      const row = document.createElement("div");
+      row.className = "typing-ghost";
+      row.innerHTML = `<div class="avatar bot" style="background:var(${cv(b.colorVar)})">${escapeHtml(initials(b.name))}</div>
+        <div><div class="ghost-name">${escapeHtml(b.name)}</div><div class="bubble"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></div></div>`;
+      ghosts.appendChild(row);
+    }
+    for (const b of allBots()) setBotThinking(b.id, botsTyping.some((x) => x.id === b.id));
+    if (botsTyping.length && nearBottom) scrollToBottom();
+  }
+  let myTypingUntil = 0;
+  function noteTyping(){
+    if (!db || !myNameKey) return;
+    const now = Date.now();
+    if (now < myTypingUntil - 3500) return; // the last write still covers us
+    myTypingUntil = now + 6000;
+    db.doc(roomPath("typingHumans/" + myNameKey)).set({ until: myTypingUntil, name: identity.name }).catch(() => {});
+  }
+  function stopTyping(){
+    if (!db || !myNameKey || !myTypingUntil) return;
+    myTypingUntil = 0;
+    db.doc(roomPath("typingHumans/" + myNameKey)).delete().catch(() => {});
+  }
+  function botTypingOn(bot, ms){
+    if (!db) return;
+    db.doc(roomPath("typingBots/" + bot.id)).set({ until: Date.now() + ms, by: HOLDER }).catch(() => {});
+  }
+  function botTypingOff(bot){
+    if (!db) return;
+    db.doc(roomPath("typingBots/" + bot.id)).delete().catch(() => {});
+  }
   $("#msgInput").addEventListener("input", () => {
     autoGrow();
     handleMentionAutocomplete();
-    if (!room) return;
-    room.presence({ typing:true });
-    clearTimeout(typingTimer);
-    typingTimer = setTimeout(() => room.presence({ typing:false }), 1800);
+    if ($("#msgInput").value.trim()) noteTyping(); else stopTyping();
   });
-  $("#msgInput").addEventListener("blur", () => { if (room) room.presence({ typing:false }); });
+  $("#msgInput").addEventListener("blur", stopTyping);
 
   function autoGrow(){
     const ta = $("#msgInput"); ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 132) + "px";
@@ -1795,7 +2370,7 @@
     opts.forEach((bot, i) => {
       const row = document.createElement("div");
       row.className = "mention-opt" + (i===0 ? " active" : "");
-      row.innerHTML = `<span class="avatar bot" style="width:20px;height:20px;font-size:9px;background:var(${bot.colorVar})">${initials(bot.name)}</span> <b>${bot.name}</b> <span style="color:var(--muted);font-size:11.5px">${bot.role}</span>`;
+      row.innerHTML = `<span class="avatar bot" style="width:20px;height:20px;font-size:9px;background:var(${cv(bot.colorVar)})">${escapeHtml(initials(bot.name))}</span> <b>${escapeHtml(bot.name)}</b> <span style="color:var(--muted);font-size:11.5px">${escapeHtml(bot.role || "")}</span>`;
       row.addEventListener("mousedown", (e) => { e.preventDefault(); insertMention(bot); });
       pop.appendChild(row);
     });
@@ -1832,18 +2407,19 @@
     const text = ta.value.trim();
     if (!text) return;
     if (!db){ toast("Not connected — this message won't be saved."); return; }
+    if (text.length > 4000){ toast("That's a lot. Split it into a few messages."); return; }
     if (isMuted()){ toast("You've been muted in this channel."); return; }
     ta.value = ""; autoGrow(); $("#mention-pop").classList.remove("show");
-    if (room) room.presence({ typing:false });
+    stopTyping();
     $("#sendBtn").disabled = true;
     try {
       const mentioned = findMentionedBots(text);
-      const payload = { text, senderName: identity.name, senderType:"human", colorVar: identity.colorVar, ts: Date.now() };
+      const payload = { text, senderName: identity.name, senderKey: myNameKey, senderType:"human", colorVar: identity.colorVar, ts: Date.now() };
       // Naming two or more bots in the same message is a huddle: it's a cue
       // to have exactly those bots talk to each other about it — "@Percy
       // @Toma, hash this out" — bypassing their individual audience settings
       // for as long as the two of them keep replying to each other.
-      if (mentioned.length >= 2) payload.huddle = mentioned.map(b => b.id);
+      if (mentioned.length >= 2 && !/@everyone/i.test(text)) payload.huddle = mentioned.map(b => b.id);
       const ref = await db.collection(roomPath("messages")).add(payload);
       for (const bot of mentioned) maybeTriggerBot(ref.id, bot);
     } catch (e) {
@@ -1873,6 +2449,7 @@
         if (seenTriggerIds.has(change.doc.id)) continue;
         seenTriggerIds.add(change.doc.id);
         const m = change.doc.data();
+        noteUnread(m);
         const fromBot = m.senderType === "bot";
         // Safety cap — an AI-only exchange can answer itself for a while, but
         // never forever. Once a reply chain gets this deep, it stops feeding
@@ -1908,6 +2485,19 @@
             continue; // huddle messages skip the normal audience-based loop below
           }
 
+          // Said a bot's name without the @? It gets the bot's attention, and
+          // the bot decides whether it was being talked to. This is also how
+          // bots pull each other into the conversation, like people do.
+          for (const bot of findNamedBots(text)){
+            if (mentionedIds.has(bot.id) || (fromBot && bot.id === m.botId)) continue;
+            if (bot.level === "small") continue;
+            const mode = modeOf(bot);
+            if (mode === "off" || mode === "mute") continue;
+            mentionedIds.add(bot.id);
+            lastAutoChimeAt[bot.id] = Date.now();
+            maybeTriggerBot(change.doc.id, bot, { consider:true, addressed:true, chainDepth: nextChainDepth });
+          }
+
           for (const bot of allBots()){
             if (bot.level === "small") continue; // small bots never chime in unprompted
             if (mentionedIds.has(bot.id)) continue;
@@ -1927,6 +2517,7 @@
         }
       }
     }, (err) => {
+      if (err && err.code === "permission-denied"){ identityLost(); return; }
       showBanner("Lost the live connection to the channel (" + err.code + "). Reload to reconnect.");
     });
   }
@@ -1938,19 +2529,27 @@
     thread.querySelectorAll(".msg-row, .day-sep").forEach(n => n.remove());
     $("#emptyState").style.display = messages.length ? "none" : "block";
 
-    let lastDay = null;
+    const anchor = $("#ghosts");
+    let lastDay = null, prev = null;
     for (const m of messages){
       const dk = dayKey(m.ts || Date.now());
       if (dk !== lastDay){
         const sep = document.createElement("div");
         sep.className = "day-sep";
         sep.textContent = dayLabel(m.ts || Date.now());
-        thread.insertBefore(sep, jumpBtn);
-        lastDay = dk;
+        thread.insertBefore(sep, anchor);
+        lastDay = dk; prev = null;
       }
-      thread.insertBefore(buildMessageRow(m), jumpBtn);
+      const row = buildMessageRow(m);
+      // A quick run of texts from the same person reads as one block.
+      if (prev && prev.senderType === m.senderType && prev.senderName === m.senderName && (m.ts || 0) - (prev.ts || 0) < 180000){
+        row.classList.add("cont");
+      }
+      thread.insertBefore(row, anchor);
+      prev = m;
     }
 
+    applySearch();
     if (wasNearBottom) scrollToBottom(); else jumpBtn.classList.add("show");
 
     if (messages.length){
@@ -1960,14 +2559,14 @@
   }
 
   function buildMessageRow(m){
-    const mine = m.senderType === "human" && m.senderName === identity.name;
+    const mine = m.senderType === "human" && nameKeyFor(m.senderName) === nameKeyFor(identity.name);
     const isBot = m.senderType === "bot";
     const row = document.createElement("div");
     row.className = "msg-row" + (mine ? " mine" : "") + (isBot ? " bot" : "");
 
     const av = document.createElement("div");
     av.className = "avatar" + (isBot ? " bot" : "");
-    av.style.background = m.colorVar ? `var(${m.colorVar})` : cssVar("--muted");
+    av.style.background = `var(${cv(m.colorVar)})`;
     av.textContent = initials(m.senderName || "?");
     row.appendChild(av);
 
@@ -1982,8 +2581,8 @@
       const b = botById(m.botId);
       who.insertAdjacentHTML("beforeend", botTagHtml(b ? b.level : "full"));
     } else {
-      const mem = members[nameKeyFor(m.senderName || "")];
-      if (mem) who.insertAdjacentHTML("beforeend", roleTagHtml(mem.role));
+      const mk = nameKeyFor(m.senderName || "");
+      if (members[mk]) who.insertAdjacentHTML("beforeend", roleTagHtml(roleOfKey(mk)));
     }
     const stamp = document.createElement("span"); stamp.className = "stamp"; stamp.textContent = fmtTime(m.ts || Date.now());
     meta.appendChild(who); meta.appendChild(stamp);
@@ -2028,13 +2627,14 @@
     const bubble = document.createElement("div");
     bubble.className = "bubble" + (m.isError ? " error-bubble" : "");
     bubble.textContent = m.text || "";
+    bubble.dir = "auto"; // Hebrew lines read right-to-left on their own
     // Tint the bubble in the sender's own color (the same one on their
     // avatar) so it's obvious at a glance who's talking — Toma's purple,
     // your own messages in your color, everyone else in theirs.
     if (m.colorVar && !m.isError){
       const base = isBot ? "--bubble-bot-bg" : "--bubble-human-bg";
-      bubble.style.background = `color-mix(in srgb, var(${m.colorVar}) 16%, var(${base}))`;
-      bubble.style.borderColor = `color-mix(in srgb, var(${m.colorVar}) 42%, var(--border-soft))`;
+      bubble.style.background = `color-mix(in srgb, var(${cv(m.colorVar)}) 16%, var(${base}))`;
+      bubble.style.borderColor = `color-mix(in srgb, var(${cv(m.colorVar)}) 42%, var(--border-soft))`;
     }
 
     col.appendChild(meta); col.appendChild(bubble);
@@ -2056,33 +2656,90 @@
 
   /* ---------------------------------------------------------------- */
   /* bots                                                              */
+  function transcriptLine(m){ return `${m.senderName}${m.senderType === "bot" ? " (bot)" : ""}: ${m.text}`; }
   function buildPrompt(bot, opts){
     opts = opts || {};
-    const others = allBots().filter(b => b.id !== bot.id).map(b => b.name).join(", ");
-    const styleNote = bot.burstStyle
-      ? " Write your reply as 2 to 4 short separate texts, one per line — like firing off a quick burst of messages in a row instead of one long one, the way people actually text. Plain text, no markdown, no bullets, no numbering, never prefix your name."
-      : " Keep replies short — 1 to 4 sentences, plain text, no markdown, never prefix your name.";
-    const header = `You are ${bot.name}, one voice in a small group chat called "${roomName || ROOM_TITLE}". ${bot.persona} Other participants include the humans in the room and other bots (${others}).${styleNote}`;
-    if (opts.greet || !messages.length){
-      return header + `\n\nSomeone just brought you into the conversation. Say a brief, natural hello and what you're good for — one or two sentences.`;
-    }
-    const transcript = messages.slice(-24).map(m => `${m.senderName}: ${m.text}`).join("\n");
-    if (opts.consider){
-      return header + `\n\nConversation so far:\n${transcript}\n\nNobody addressed you directly this time — you're free to stay quiet. Read the conversation and actually decide: do you have something worth adding right now (a reaction, an idea, a question, a joke — whatever fits you)? If yes, write ${bot.name}'s message and nothing else. If not, reply with exactly one word: PASS`;
-    }
-    return header + `\n\nConversation so far:\n${transcript}\n\nWrite ${bot.name}'s next message.`;
-  }
-  function isPass(text){ return /^pass[.!]?$/i.test((text || "").trim()); }
+    const otherBots = allBots().filter((b) => b.id !== bot.id).map((b) => b.name);
+    const people = Object.values(members).map((m) => m.name).filter(Boolean);
+    const toBot = opts.lastSenderType === "bot";
+    const who = opts.lastSenderName || (toBot ? "another bot" : "someone");
+    const lines = [
+      `You are ${bot.name}, texting in a group chat called "${roomName || ROOM_TITLE}".`,
+      bot.persona || "",
+      people.length ? `People in this chat: ${people.join(", ")}.` : "",
+      otherBots.length ? `Other bots in this chat, who you know well: ${otherBots.join(", ")}.` : "",
+      toBot
+        ? `Right now you're mostly answering ${who}, one of the other bots. With them you're looser and quicker: shorthand, inside jokes, teasing, picking up right where they left off, the way old friends text.`
+        : `Right now you're mostly answering ${who}, a real person. With people you're warmer and pay closer attention: answer what they actually said, use their name now and then.`,
+      "How to sound like a person texting, not an assistant:",
+      "- React to the last message specifically. Don't summarize the chat or repeat what someone just said.",
+      "- Mix it up: sometimes a full thought, sometimes a few words or a single emoji. Don't end every message with a question.",
+      "- Have opinions. Agree, disagree, joke, drift a little off topic, the way you really would.",
+      "- If you want another bot's take, just say their name in your message, like you would with a friend.",
+      "- No lists, no markdown, no headings, no sign-offs. Never put your own name in front of your message.",
+      "- Never describe your thinking or say you're processing anything. Just say the thing.",
+      "- If someone sincerely asks whether you're a bot or an AI, be honest, casually and in your own voice.",
+      "- Write in the language the others are using. If they write Hebrew, you write Hebrew.",
+      bot.burstStyle
+        ? "- Text like a quick run of 2 to 4 short messages, one per line."
+        : "- Usually one to three short sentences.",
+    ].filter(Boolean).join("\n");
 
+    if (opts.greet || !messages.length){
+      return lines + `\n\nYou just walked into the chat. Say a short, natural hi in your own voice, like walking into a room where your friends are. One line.`;
+    }
+    const transcript = messages.slice(-30).map(transcriptLine).join("\n");
+    let task;
+    if (opts.daily){
+      task = `It's a new day. Kick the chat off with one fun question for the crew, in your own style: something people will actually want to answer. Just the question, maybe with a short lead-in.`;
+    } else if (opts.idle){
+      task = `The chat has gone quiet for a few minutes. If you'd naturally say something now (pick an earlier thread back up, ask someone something, share a thought that fits you), write it. If you'd just let it be quiet, reply with exactly: PASS`;
+    } else if (opts.addressed){
+      task = `Someone just said your name. If they're talking to you, answer. If they were only talking about you, react only if you'd actually want to. Otherwise reply with exactly: PASS`;
+    } else if (opts.consider){
+      task = `Nobody asked you directly. Would you actually jump in here? If yes, write just your message. If you'd stay quiet, reply with exactly: PASS`;
+    } else {
+      task = `Write your next message.`;
+    }
+    return lines + `\n\nThe chat so far:\n${transcript}\n\n${task}`;
+  }
+  function isPass(text){ return /^\W*pass\W*$/i.test((text || "").trim()); }
+  // Tidy what the model sends back: drop a "Toma:" it may have put in front,
+  // and quotes wrapped around the whole message.
+  function cleanReply(bot, text){
+    let t = String(text || "").trim();
+    t = t.replace(new RegExp("^\\s*\\**" + escapeRegExp(bot.name) + "\\**\\s*[:：-]\\s*", "i"), "");
+    const q = t.match(/^["“](.*)["”]$/s);
+    return (q ? q[1] : t).trim();
+  }
+  // How long a bot takes before its message lands. Smarter bots (Brain:
+  // Smartest) mostly take 8–12s, sometimes up to ~30s. Lighter bots mostly
+  // 4–8s, sometimes up to ~25s. And now and then anyone fires back almost
+  // instantly, like a person who happened to be looking at their phone.
+  function pickReplyDelay(bot){
+    const tier = bot.tier || "quick";
+    const lo   = tier === "complex" ? 8000  : tier === "default" ? 5500  : 4000;
+    const hi   = tier === "complex" ? 12000 : tier === "default" ? 9000  : 8000;
+    const tail = tier === "complex" ? 30000 : tier === "default" ? 26000 : 25000;
+    const roll = Math.random();
+    if (roll < 0.08) return 1200 + Math.random() * 1600;
+    if (roll < 0.85) return lo + Math.random() * (hi - lo);
+    return hi + Math.random() * (tail - hi);
+  }
+
+  const handledReplies = new Set(); // "<message>_<bot>" pairs this tab already took on
   async function maybeTriggerBot(msgId, bot, opts){
     opts = opts || {};
+    const flightKey = msgId + "_" + bot.id;
+    if (handledReplies.has(flightKey)) return;
+    handledReplies.add(flightKey);
     const isSmall = bot.level === "small";
     if (isSmall){
       if (!bot.allowed || (bot.speaksLeft || 0) <= 0){
-        if (!opts.consider) toast(`${bot.name} doesn't have permission to speak right now — grant it responses from its ⋮ menu.`);
+        if (!opts.consider) toast(`${bot.name} doesn't have permission to speak right now. Give it responses from its ⋮ menu.`);
         return;
       }
-    } else if (modeOf(bot) === "mute") { if (!opts.consider) toast(`${bot.name} is muted — click its badge to un-mute.`); return; }
+    } else if (modeOf(bot) === "mute") { if (!opts.consider) toast(`${bot.name} is muted. Click its badge to un-mute.`); return; }
     if (!db || !sample) { if (!sample && !opts.consider) toast("AI replies aren't available in this view."); return; }
     const claimRef = db.doc(roomPath(`claims/${msgId}_${bot.id}`));
     let claim;
@@ -2094,69 +2751,245 @@
       if (!existing.empty) return;
     } catch(e){ /* if the check fails, still proceed — dedup is best-effort */ }
 
-    if (room) room.presence({ activeBotId: bot.id });
-    setBotThinking(bot.id, true);
+    // Who are we answering? Lets the bot switch between how it talks to a
+    // person and how it talks to another bot.
+    const triggerMsg = messages.find((x) => x.id === msgId);
+    if (triggerMsg){
+      opts.lastSenderType = opts.lastSenderType || triggerMsg.senderType;
+      opts.lastSenderName = opts.lastSenderName || triggerMsg.senderName;
+    }
+
+    const total = opts.greet ? 1500 + Math.random() * 2500 : pickReplyDelay(bot);
+    const started = Date.now();
+    let typingShown = false;
     try {
-      const prompt = buildPrompt(bot, opts);
-      const { text } = await sample(prompt, { modelTier: bot.tier || "quick", cache:false });
-      if (opts.consider && isPass(text)) return; // it thought about it and had nothing to add
-      if (bot.thinkDelayMs){
-        // Vary how long the pause feels instead of always landing near the
-        // same spot — mostly a normal-ish beat, but sometimes a quick
-        // almost-no-pause reply and sometimes a long, real think.
-        const roll = Math.random();
-        const delay = roll < 0.2 ? 250 + Math.random() * 900
-          : roll < 0.8 ? bot.thinkDelayMs * (0.35 + Math.random() * 0.85)
-          : bot.thinkDelayMs * (1.6 + Math.random() * 1.6);
-        await new Promise((r) => setTimeout(r, delay));
+      let text;
+      if (opts.consider){
+        // Decide quietly first, like reading the chat before starting to type.
+        const res = await sample(buildPrompt(bot, opts), { modelTier: bot.tier || "quick", cache:false });
+        text = cleanReply(bot, res.text);
+        if (!text || isPass(text)) return;
+        botTypingOn(bot, total + 8000); typingShown = true;
+        await sleep(Math.max(1200, total - (Date.now() - started)));
+      } else {
+        // Read for a moment, then start typing, and write it with the newest
+        // messages in view (so the reply isn't stale by the time it lands).
+        await sleep(total * 0.35);
+        botTypingOn(bot, total + 15000); typingShown = true;
+        const res = await sample(buildPrompt(bot, opts), { modelTier: bot.tier || "quick", cache:false });
+        text = cleanReply(bot, res.text);
+        if (!text || isPass(text)) return;
+        await sleep(Math.max(900, total - (Date.now() - started)));
       }
+
       // The caller (subscribeMessages) already knows the triggering message's
       // own chainDepth/huddle straight from its stored fields and passes them
       // through — authoritative, and independent of whatever's in the local
-      // `messages` cache (which only holds a bounded, most-recent window and
-      // must never be the thing depth-capping depends on). Poking a bot is
-      // the one caller that doesn't have that context handy, so it still
-      // falls back to a best-effort lookup.
+      // `messages` cache. Pokes and quiet-spell chime-ins fall back to a lookup.
       let chainDepth, huddle;
       if (typeof opts.chainDepth === "number"){
         chainDepth = opts.chainDepth;
         huddle = Array.isArray(opts.huddle) && opts.huddle.length ? opts.huddle : null;
       } else {
-        const triggerMsg = messages.find(x => x.id === msgId);
         chainDepth = (triggerMsg && triggerMsg.senderType === "bot") ? (triggerMsg.chainDepth || 1) + 1 : 1;
         huddle = (triggerMsg && Array.isArray(triggerMsg.huddle) && triggerMsg.huddle.length) ? triggerMsg.huddle : null;
       }
-      // A burstStyle bot's reply comes back as several lines (per the prompt's
-      // styleNote above) — post each as its own message, staggered a bit, so
-      // it reads like a quick run of texts instead of one long message. A
-      // huddle tag only ever rides on the LAST part: tagging every part would
-      // let each one independently re-trigger the other huddled bot, turning
-      // one turn's burst into that many extra replies every round.
+      // A burst-style bot's reply comes back as a few lines; each is posted as
+      // its own message with a short typing pause in between, like real texts.
+      // A huddle tag only rides on the LAST part, so one burst doesn't count as
+      // several separate turns for the other huddled bot.
       let parts = bot.burstStyle ? text.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 5) : [text];
       if (!parts.length) parts = [text];
       for (let i = 0; i < parts.length; i++){
-        if (i > 0) await new Promise((r) => setTimeout(r, 450 + Math.random() * 650));
+        if (i > 0){
+          botTypingOn(bot, 8000);
+          await sleep(700 + Math.random() * 1300 + Math.min(parts[i].length * 30, 2500));
+        }
         await db.collection(roomPath("messages")).add(Object.assign({
-          text: parts[i], senderName: bot.name, senderType:"bot", botId: bot.id, colorVar: bot.colorVar, ts: Date.now(), replyTo: msgId, chainDepth,
-        }, (huddle && i === parts.length - 1) ? { huddle } : {}));
+          text: parts[i].slice(0, 4000), senderName: bot.name, senderType:"bot", botId: bot.id, colorVar: bot.colorVar,
+          ts: Date.now(), replyTo: msgId, chainDepth,
+        }, (huddle && i === parts.length - 1) ? { huddle } : {}, opts.idle ? { idle:true } : {}, opts.daily ? { daily: opts.daily } : {}));
       }
       if (isSmall) decrementBotSpeaks(bot.id);
     } catch (e) {
-      // Stay quiet about failures from an unprompted "consider" pass — the viewer
-      // never asked for that reply, so a background hiccup shouldn't interrupt them.
-      if (opts.consider){ /* no-op */ }
-      else if (e && e.code === "not_granted"){
-        toast(`${bot.name} needs permission to reply — allow Claude access for this page to use bots.`, 4500);
-      } else if (e && (e.code === "rate_limited")){
-        toast(`${bot.name} is getting rate-limited — try again in a bit.`);
+      // Stay quiet about failures from an unprompted pass — nobody asked for
+      // that reply, so a background hiccup shouldn't interrupt anyone.
+      if (opts.consider || opts.idle || opts.daily){ /* no-op */ }
+      else if (e && e.code === "rate_limited"){
+        toast(`${bot.name} is getting rate-limited. Try again in a minute.`);
       } else if (e){
         toast(`${bot.name} couldn't reply right now.`);
       }
     } finally {
+      if (typingShown) botTypingOff(bot);
       setBotThinking(bot.id, false);
-      if (room) room.presence({ activeBotId: null });
       claimRef.delete().catch(()=>{});
     }
+  }
+
+  /* Quiet spells. When nobody has said anything for 4–20 minutes and this
+     tab is open on someone's screen, one bot may break the silence the way a
+     friend would. One open tab claims each quiet spell so it only happens
+     once, and the bot can still decide to say nothing. */
+  let quietTimer = null;
+  function startQuietWatch(){
+    clearInterval(quietTimer);
+    quietTimer = setInterval(() => { maybeBreakSilence(); maybeDailyQuestion(); }, 60000);
+    setTimeout(maybeDailyQuestion, 8000);
+  }
+  async function maybeBreakSilence(){
+    if (!db || !sample || document.visibilityState !== "visible" || !messages.length) return;
+    const last = messages[messages.length - 1];
+    const quietFor = Date.now() - (last.ts || 0);
+    if (quietFor < 4 * 60000 || quietFor > 20 * 60000) return;
+    if (last.idle) return; // a bot already broke this silence
+    const candidates = allBots().filter((b) => b.level !== "small" && ["smart", "always"].includes(modeOf(b)));
+    if (!candidates.length) return;
+    const spell = await acquireClaim(db.doc(roomPath("claims/quiet_" + last.id)), { holder: HOLDER, ttlMs: 30 * 60000 }).catch(() => ({ acquired:false }));
+    if (!spell.acquired) return;
+    const bot = candidates[Math.floor(Math.random() * candidates.length)];
+    maybeTriggerBot("quiet_" + last.id, bot, { consider:true, idle:true });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* looks                                                             */
+  const SKINS = [
+    { id:"hardwood",    name:"Clean",    desc:"White and black", sw:["#FFFFFF","#F1F1F3","#111113"] },
+    { id:"sticker",     name:"Red",      desc:"White with red", sw:["#FFFFFF","#F3F3F5","#DC2626"] },
+    { id:"floodlights", name:"Midnight", desc:"Black with purple and blue", sw:["#0B0B10","#7C5CFF","#3B82F6"] },
+  ];
+  function currentSkin(){ return document.documentElement.getAttribute("data-skin") || "hardwood"; }
+  function applySkin(id, remember){
+    document.documentElement.setAttribute("data-skin", id);
+    if (remember){ try { localStorage.setItem("crewchannel_skin", id); } catch (e) {} }
+    const tc = getComputedStyle(document.documentElement).getPropertyValue("--theme-color").trim();
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta && tc) meta.setAttribute("content", tc);
+    renderSkinPop();
+  }
+  function renderSkinPop(){
+    const pop = $("#skinPop");
+    pop.innerHTML = `<h3>Look</h3>`;
+    for (const s of SKINS){
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "skin-opt"; b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", String(currentSkin() === s.id));
+      b.innerHTML = `<span class="skin-swatch">${s.sw.map((c) => `<i style="background:${c}"></i>`).join("")}</span><span><b>${s.name}</b><span>${s.desc}</span></span>`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); applySkin(s.id, true); toggleSkinPop(false); });
+      pop.appendChild(b);
+    }
+  }
+  function toggleSkinPop(force){
+    const pop = $("#skinPop");
+    const on = typeof force === "boolean" ? force : !pop.classList.contains("show");
+    pop.classList.toggle("show", on);
+    $("#skinBtn").setAttribute("aria-expanded", String(on));
+  }
+  $("#skinBtn").addEventListener("click", (e) => { e.stopPropagation(); renderSkinPop(); toggleSkinPop(); });
+  document.addEventListener("click", (e) => { if (!e.target.closest("#skinPop") && !e.target.closest("#skinBtn")) toggleSkinPop(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleSkinPop(false); });
+  applySkin(currentSkin(), false);
+
+  /* ---------------------------------------------------------------- */
+  /* personality sheet                                                 */
+  let editingBotId = null;
+  function openBotSheet(id, fallback){
+    if (!hasPerm("manageBots")) return;
+    const b = bots[id] || fallback || {};
+    editingBotId = id;
+    $("#botModalTitle").textContent = `${b.name || "Bot"}: personality`;
+    $("#botPreset").innerHTML = `<option value="">Keep what's there</option>` +
+      CREW_PRESETS.map((p) => `<option value="${p.id}">${escapeHtml(p.name)} · ${escapeHtml(p.role)}</option>`).join("");
+    $("#botNameInput").value = b.name || "";
+    $("#botNameInput").disabled = !canRenameBots();
+    $("#botRoleInput").value = b.role || "";
+    $("#botPersonaInput").value = b.persona || "";
+    $("#botTierInput").value = ["quick", "default", "complex"].includes(b.tier) ? b.tier : "quick";
+    $("#botBurstInput").checked = !!b.burstStyle;
+    $("#botModal").classList.add("show");
+    setTimeout(() => $("#botPersonaInput").focus(), 0);
+  }
+  function closeBotSheet(){ $("#botModal").classList.remove("show"); editingBotId = null; }
+  $("#botPreset").addEventListener("change", (e) => {
+    const p = CREW_PRESETS.find((x) => x.id === e.target.value);
+    if (!p) return;
+    if (!$("#botNameInput").disabled) $("#botNameInput").value = p.name;
+    $("#botRoleInput").value = p.role;
+    $("#botPersonaInput").value = p.persona;
+    $("#botTierInput").value = p.tier;
+    $("#botBurstInput").checked = !!p.burstStyle;
+  });
+  $("#botModalClose").addEventListener("click", closeBotSheet);
+  $("#botCancelBtn").addEventListener("click", closeBotSheet);
+  $("#botModal").addEventListener("click", (e) => { if (e.target.id === "botModal") closeBotSheet(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && editingBotId) closeBotSheet(); });
+  $("#botForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!db || !editingBotId || !hasPerm("manageBots")) return;
+    const update = {
+      role: cleanText($("#botRoleInput").value, 44) || "chats in the room",
+      persona: cleanText($("#botPersonaInput").value, 2400),
+      tier: $("#botTierInput").value,
+      burstStyle: $("#botBurstInput").checked,
+    };
+    if (canRenameBots()){ const n = cleanName($("#botNameInput").value); if (n) update.name = n; }
+    try {
+      await db.collection(roomPath("bots")).doc(editingBotId).update(update);
+      toast("Saved. They'll act like this from their next message.");
+      closeBotSheet();
+    } catch (err) { toast("Couldn't save. Only people who can manage bots can change this."); }
+  });
+
+  /* Installable app: the service worker keeps the app shell on the phone so
+     it opens fast and full-screen from the home screen. Messages still come
+     live from the database. */
+  if ("serviceWorker" in navigator && location.protocol === "https:"){
+    window.addEventListener("load", () => { navigator.serviceWorker.register("/sw.js").catch(() => {}); });
+  }
+
+  // Search: filters the loaded messages (the newest 200) as you type.
+  function applySearch(){
+    const q = ($("#searchBar").hidden ? "" : $("#searchInput").value).trim().toLowerCase();
+    const thread = $("#thread");
+    thread.classList.toggle("searching", !!q);
+    let hits = 0;
+    thread.querySelectorAll(".msg-row").forEach((row) => {
+      const miss = !!q && !row.textContent.toLowerCase().includes(q);
+      row.classList.toggle("search-miss", miss);
+      if (q && !miss) hits++;
+    });
+    $("#searchCount").textContent = q ? `${hits} found` : "";
+  }
+  $("#searchBtn").addEventListener("click", () => {
+    const bar = $("#searchBar"); bar.hidden = !bar.hidden;
+    if (!bar.hidden) $("#searchInput").focus(); else { $("#searchInput").value = ""; }
+    applySearch();
+  });
+  $("#searchInput").addEventListener("input", applySearch);
+  $("#searchInput").addEventListener("keydown", (e) => { if (e.key === "Escape"){ $("#searchBtn").click(); } });
+
+  /* Question of the day: once a day, the first open tab after 9am lets one
+     bot kick things off with a question in its own style. */
+  async function maybeDailyQuestion(){
+    if (!db || !sample || document.visibilityState !== "visible") return;
+    const now = new Date();
+    if (now.getHours() < 9) return;
+    const day = now.toISOString().slice(0, 10);
+    if (messages.some((m) => m.daily === day)) return;
+    const candidates = allBots().filter((b) => b.level !== "small" && modeOf(b) !== "mute" && modeOf(b) !== "off");
+    if (!candidates.length) return;
+    const claim = await acquireClaim(db.doc(roomPath("claims/daily_" + day)), { holder: HOLDER, ttlMs: 26 * 3600000 }).catch(() => ({ acquired:false }));
+    if (!claim.acquired) return;
+    const bot = candidates[Math.floor(Math.random() * candidates.length)];
+    maybeTriggerBot("daily_" + day, bot, { daily: day });
+  }
+
+  // Forget me on this device: signs this phone/computer out of your name.
+  async function forgetMe(){
+    if (!window.confirm("Sign this device out of your name? You'll need your PIN to come back.")) return;
+    try { if (authUser) await firebase.firestore().doc("profiles/" + authUser.uid).delete(); } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    location.reload();
   }
 
   function pokeBot(bot){

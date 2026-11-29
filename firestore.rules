@@ -1,11 +1,233 @@
 rules_version = '2';
+
+// Crew Channel: who may read and write what.
+//
+// Paste this into Firebase Console → Firestore Database → Rules → Publish,
+// AFTER the new version of the site is live and you've opened it once as
+// yourself (that's what locks you in as owner). Undo = paste the old rules back.
+//
+// The idea:
+//  - Every device signs in invisibly (Anonymous sign-in must be ON in
+//    Firebase → Authentication).
+//  - A name is locked with a PIN. profiles/{device} says which name a device
+//    is using; it only counts if its PIN matches the one stored in pins/{name}.
+//    Nobody can read pins/.
+//  - Each chat has one owner, written once in settings/owner and never
+//    changeable from the app. Admin/member come from the member's record, but
+//    a member record can never make someone owner.
+//  - Chat 1 lives at the top level; other chats live under rooms/{room}/.
+//    Both use the same rules below.
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // This app has no login system — same as before, anyone who has the
-    // page's link can read and post. Paste this into Firebase Console ->
-    // Firestore Database -> Rules, replacing what's there, then Publish.
-    match /{document=**} {
-      allow read, write: if true;
+
+    // ---------- who is asking ----------
+    function signedIn() { return request.auth != null; }
+    function root() { return '/databases/' + database + '/documents'; }
+    function profilePath() { return path(root() + '/profiles/' + request.auth.uid); }
+    function pinPath(key) { return path(root() + '/pins/' + key); }
+    function profile() { return get(profilePath()).data; }
+    function myKey() { return profile().nameKey; }
+
+    // Signed in AND using a name whose PIN they know.
+    function hasIdentity() {
+      return signedIn()
+        && exists(profilePath())
+        && exists(pinPath(profile().nameKey))
+        && get(pinPath(profile().nameKey)).data.pin == profile().pin;
+    }
+
+    // Names: plain text, 1-24 characters, nothing that could turn into HTML.
+    function okName(n) { return n is string && n.size() >= 1 && n.size() <= 24 && !n.matches('.*[<>"&/].*'); }
+    // Colours are always one of the app's own CSS variables, e.g. --h-teal.
+    function okColor(c) { return c is string && c.matches('^--[a-z0-9-]{1,20}$'); }
+    function chatColl(coll) {
+      return coll in ['members', 'settings', 'roles', 'bots', 'botSettings', 'messages',
+                      'claims', 'typingHumans', 'typingBots', 'kicks'];
+    }
+
+    // ---------- roles inside one chat (base = that chat's path) ----------
+    function ownerPath(base) { return path(base + '/settings/owner'); }
+    function memberPath(base, key) { return path(base + '/members/' + key); }
+    function isOwnerKey(base, key) { return exists(ownerPath(base)) && get(ownerPath(base)).data.nameKey == key; }
+    function roleOf(base, key) {
+      return isOwnerKey(base, key) ? 'owner'
+        : !exists(memberPath(base, key)) ? 'none'
+        : get(memberPath(base, key)).data.get('role', 'member') == 'admin' ? 'admin'
+        : 'member';
+    }
+    function rank(r) { return r == 'owner' ? 3 : r == 'admin' ? 2 : r == 'member' ? 1 : 0; }
+    function myRole(base) { return roleOf(base, myKey()); }
+    function outranks(base, key) { return rank(myRole(base)) > rank(roleOf(base, key)); }
+
+    // Same defaults as the app: admin can do everything, member nothing,
+    // unless the owner changed it in Roles & permissions.
+    function rolePerm(base, role, perm) {
+      let rp = path(base + '/roles/' + role);
+      return exists(rp) && get(rp).data.get('permissions', {}).keys().hasAny([perm])
+        ? get(rp).data.permissions[perm] == true
+        : role == 'admin';
+    }
+    function can(base, perm) {
+      let r = myRole(base);
+      return r == 'owner' || ((r == 'admin' || r == 'member') && rolePerm(base, r, perm));
+    }
+    function iAmMuted(base) {
+      return exists(memberPath(base, myKey())) && get(memberPath(base, myKey())).data.get('muted', false) == true;
+    }
+    function botExists(base, id) { return exists(path(base + '/bots/' + id)); }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+
+    // ---------- the chat collections ----------
+    function chatRead(base, coll) {
+      return chatColl(coll) && hasIdentity();
+    }
+
+    function chatCreate(base, coll, id) {
+      let d = request.resource.data;
+      return chatColl(coll) && hasIdentity() && (
+        // joining: yourself, as a plain member (or as owner in a brand-new chat, see settings/owner)
+        (coll == 'members' && id == myKey()
+          && d.keys().hasOnly(['name', 'colorVar', 'role', 'muted', 'lastSeen', 'invited'])
+          && d.name == profile().name && d.get('muted', false) == false && okColor(d.get('colorVar', '--muted'))
+          && (d.get('role', 'member') == 'member'
+              || (d.role == 'owner' && !exists(ownerPath(base))
+                  && getAfter(ownerPath(base)).data.nameKey == myKey())))
+        // adding someone else ahead of time
+        || (coll == 'members' && id != myKey() && can(base, 'manageMembers')
+          && d.keys().hasOnly(['name', 'colorVar', 'role', 'muted', 'invited', 'createdBy', 'createdAt'])
+          && okName(d.name) && d.name.lower() == id && okColor(d.get('colorVar', '--muted'))
+          && (d.get('role', 'member') == 'member' || (d.role == 'admin' && rank(myRole(base)) >= 2)))
+        // the owner record: written once, by the person it names
+        // (and only by someone whose own member record says owner after this save:
+        //  the old-version owner, or the first person in a brand-new chat)
+        || (coll == 'settings' && id == 'owner'
+          && d.keys().hasOnly(['nameKey', 'claimedAt']) && d.nameKey == myKey()
+          && getAfter(memberPath(base, myKey())).data.get('role', '') == 'owner')
+        || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
+        || (coll == 'roles' && id in ['admin', 'member'] && can(base, 'manageRoles'))
+        || (coll == 'bots' && can(base, 'manageBots') && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')))
+        || (coll == 'botSettings' && can(base, 'manageBots'))
+        // messages: your own, under your own name, unless you're muted
+        || (coll == 'messages' && d.text is string && d.text.size() >= 1 && d.text.size() <= 4000
+            && d.ts is number && okColor(d.get('colorVar', '--muted')) && !iAmMuted(base) && (
+              (d.senderType == 'human' && d.senderName == profile().name
+                && d.get('senderKey', myKey()) == myKey())
+              // bot replies are written by whichever open tab generated them,
+              // always under that bot's real name
+              || (d.senderType == 'bot' && d.botId is string && botExists(base, d.botId)
+                && d.senderName == get(path(base + '/bots/' + d.botId)).data.name)))
+        || (coll == 'claims')
+        || (coll == 'typingHumans' && id == myKey())
+        || (coll == 'typingBots' && botExists(base, id))
+        || (coll == 'kicks' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
+      );
+    }
+
+    function chatUpdate(base, coll, id) {
+      let d = request.resource.data;
+      return chatColl(coll) && hasIdentity() && (
+        // your own record: name/colour/last seen only (never your role or mute)
+        (coll == 'members' && id == myKey()
+          && changed().hasOnly(['name', 'colorVar', 'lastSeen', 'invited'])
+          && (!changed().hasAny(['name']) || d.name == profile().name)
+          && okColor(d.get('colorVar', '--muted')))
+        // someone below you: role (member/admin) and mute
+        || (coll == 'members' && id != myKey() && outranks(base, id)
+          && changed().hasOnly(['role', 'muted'])
+          && (!changed().hasAny(['role']) || d.role in ['member', 'admin'])
+          && (!changed().hasAny(['role']) || can(base, 'manageMembers'))
+          && (!changed().hasAny(['muted']) || can(base, 'muteMembers') || can(base, 'manageRoles')))
+        || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
+        || (coll == 'roles' && id in ['admin', 'member'] && can(base, 'manageRoles'))
+        || (coll == 'bots' && can(base, 'manageBots')
+          && (!changed().hasAny(['name']) || okName(d.name))
+          && (!changed().hasAny(['colorVar']) || okColor(d.colorVar)))
+        // anyone's open tab can use up a small bot's granted replies, one at a time
+        || (coll == 'bots' && changed().hasOnly(['speaksLeft'])
+          && d.speaksLeft is number && d.speaksLeft >= 0 && d.speaksLeft < resource.data.get('speaksLeft', 0))
+        || (coll == 'botSettings' && can(base, 'manageBots'))
+        || (coll == 'claims')
+        || (coll == 'typingHumans' && id == myKey())
+        || (coll == 'typingBots' && botExists(base, id))
+        || (coll == 'kicks' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
+      );
+    }
+
+    function chatDelete(base, coll, id) {
+      return chatColl(coll) && hasIdentity() && (
+        // removing someone below you (not yourself: rejoining fresh would undo a mute)
+        (coll == 'members' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
+        || (coll == 'bots' && can(base, 'manageBots'))
+        || (coll == 'botSettings' && can(base, 'manageBots'))
+        || (coll == 'messages' && (
+              resource.data.get('senderKey', '') == myKey()
+              || (resource.data.get('senderType', '') == 'human' && resource.data.get('senderName', '').lower() == myKey())
+              || can(base, 'deleteMessages') || can(base, 'clearChat')))
+        || (coll == 'claims')
+        || (coll == 'typingHumans' && (id == myKey() || can(base, 'manageMembers')))
+        || (coll == 'typingBots')
+        || (coll == 'kicks' && (id == myKey() || can(base, 'manageMembers')))
+      );
+    }
+
+    // Chat 1 (top level) and every other chat (rooms/{room}/...) share the rules above.
+    match /{coll}/{id} {
+      allow read: if chatRead(root(), coll);
+      allow create: if chatCreate(root(), coll, id);
+      allow update: if chatUpdate(root(), coll, id);
+      allow delete: if chatDelete(root(), coll, id);
+    }
+    match /rooms/{room}/{coll}/{id} {
+      allow read: if room.matches('^chat[0-9]{1,2}$') && chatRead(root() + '/rooms/' + room, coll);
+      allow create: if room.matches('^chat[0-9]{1,2}$') && chatCreate(root() + '/rooms/' + room, coll, id);
+      allow update: if room.matches('^chat[0-9]{1,2}$') && chatUpdate(root() + '/rooms/' + room, coll, id);
+      allow delete: if room.matches('^chat[0-9]{1,2}$') && chatDelete(root() + '/rooms/' + room, coll, id);
+    }
+
+    // ---------- identity (shared by every chat) ----------
+    // Which name this device is using. Only you can see your own.
+    match /profiles/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nameKey', 'name', 'pin', 'at'])
+        && okName(request.resource.data.name)
+        && request.resource.data.name.lower() == request.resource.data.nameKey
+        && request.resource.data.pin is string
+        && (
+          // a name that already has a PIN: you must know it
+          (exists(pinPath(request.resource.data.nameKey))
+            && get(pinPath(request.resource.data.nameKey)).data.pin == request.resource.data.pin)
+          // a free name, being claimed in this same save
+          || (!exists(pinPath(request.resource.data.nameKey))
+            && getAfter(pinPath(request.resource.data.nameKey)).data.pin == request.resource.data.pin)
+        );
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // The PIN for each name. Nobody can read these, not even the owner.
+    match /pins/{key} {
+      allow read: if false;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['pin'])
+        && request.resource.data.pin is string
+        && request.resource.data.pin.matches('^[0-9]{6,12}$')
+        && getAfter(profilePath()).data.nameKey == key;
+      allow update: if false;
+      // the site owner (owner of Chat 1) can reset someone's PIN
+      allow delete: if hasIdentity() && isOwnerKey(root(), myKey());
+    }
+
+    // Public "this name is taken" markers, so the app knows whether to ask
+    // for a PIN or let you pick one.
+    match /names/{key} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['claimedAt'])
+        && existsAfter(pinPath(key))
+        && getAfter(profilePath()).data.nameKey == key;
+      allow update: if false;
+      allow delete: if hasIdentity() && isOwnerKey(root(), myKey());
     }
   }
 }
