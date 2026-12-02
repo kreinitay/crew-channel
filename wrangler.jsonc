@@ -1,0 +1,9 @@
+{
+  // Used only for Cloudflare "Import a repository" (Workers). Vercel and
+  // Cloudflare Pages ignore this file.
+  "name": "crew-channel",
+  "main": "worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./", "binding": "ASSETS" }
+}

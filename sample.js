@@ -1,7 +1,8 @@
 // Runs privately on Vercel's servers — never sent to visitors' browsers.
 // The chat page calls POST /api/sample; this function is what actually talks
 // to Groq, using the secret key from Vercel's Environment Variables
-// (GROQ_API_KEY). The key never appears in any file or in the browser.
+// (GROQ_API_KEY and/or ANTHROPIC_API_KEY, see lib/ai-core.js).
+// The keys never appear in any file or in the browser.
 //
 // Locked down so it only works for the Crew Channel site itself:
 //   1. Only requests coming from your own site are accepted (other websites
@@ -11,6 +12,8 @@
 //   3. Prompts have a size cap.
 //   4. Errors stay vague to the outside; details go to Vercel's Logs only.
 
+const { answer } = require("../lib/ai-core.js");
+
 const ALLOWED_HOSTS = [
   /^crew-channel\.vercel\.app$/,
   /^crew-channel-[a-z0-9-]+\.vercel\.app$/, // Vercel preview / branch links for this project
@@ -18,9 +21,9 @@ const ALLOWED_HOSTS = [
   /^127\.0\.0\.1(:\d+)?$/,
 ];
 
-const PER_VISITOR_PER_MINUTE = 40; // a busy room with several bots needs a few per message
+const PER_VISITOR_PER_MINUTE = 60; // a busy room with several bots needs a few per message
 const ALL_VISITORS_PER_MINUTE = 240; // ceiling for this server instance as a whole
-const MAX_PROMPT_CHARS = 16000;
+const MAX_PROMPT_CHARS = 24000;
 
 // Best effort: Vercel reuses warm instances, so this memory survives between
 // requests most of the time. It isn't a hard guarantee, but it stops floods.
@@ -74,53 +77,9 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const { prompt, modelTier } = req.body || {};
-  if (!prompt || typeof prompt !== "string") {
-    res.status(400).json({ error: "Missing prompt" });
-    return;
-  }
-  if (prompt.length > MAX_PROMPT_CHARS) {
-    res.status(413).json({ error: "Prompt too long" });
-    return;
-  }
-
-  const apiKey = process.env.GROQ_API_KEY;
-  if (!apiKey) {
-    res.status(500).json({ error: "Server is missing GROQ_API_KEY — add it in Vercel's Environment Variables settings." });
-    return;
-  }
-
-  // Groq retires model names from time to time (llama-3.1-8b-instant was shut
-  // down in Aug 2026). If bots suddenly stop replying, check
-  // https://console.groq.com/docs/deprecations and swap these two names.
-  const model = modelTier === "complex" ? "openai/gpt-oss-120b" : "openai/gpt-oss-20b";
-
   try {
-    const groqRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.9,
-        max_tokens: 400,
-      }),
-    });
-
-    if (!groqRes.ok) {
-      const errText = await groqRes.text().catch(() => "");
-      // Full detail goes to Vercel → Logs only, never back to the browser.
-      console.error("Groq error", groqRes.status, model, errText.slice(0, 500));
-      res.status(groqRes.status === 429 ? 429 : 502).json({ error: "AI request failed" });
-      return;
-    }
-
-    const data = await groqRes.json();
-    const text = data?.choices?.[0]?.message?.content || "";
-    res.status(200).json({ text, truncated: data?.choices?.[0]?.finish_reason === "length" });
+    const out = await answer(process.env, req.body || {});
+    res.status(out.status).json(out.body);
   } catch (e) {
     console.error("sample.js exception", e);
     res.status(502).json({ error: "AI request failed" });

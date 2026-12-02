@@ -43,34 +43,41 @@ service cloud.firestore {
     function okColor(c) { return c is string && c.matches('^--[a-z0-9-]{1,20}$'); }
     function chatColl(coll) {
       return coll in ['members', 'settings', 'roles', 'bots', 'botSettings', 'messages',
-                      'claims', 'typingHumans', 'typingBots', 'kicks'];
+                      'claims', 'typingHumans', 'typingBots', 'kicks',
+                      'memory', 'lessons', 'tasks', 'scores', 'games', 'backups'];
     }
 
     // ---------- roles inside one chat (base = that chat's path) ----------
     function ownerPath(base) { return path(base + '/settings/owner'); }
     function memberPath(base, key) { return path(base + '/members/' + key); }
     function isOwnerKey(base, key) { return exists(ownerPath(base)) && get(ownerPath(base)).data.nameKey == key; }
+    // admin, member, or a custom rank made in Settings (never owner: that's settings/owner)
     function roleOf(base, key) {
       return isOwnerKey(base, key) ? 'owner'
         : !exists(memberPath(base, key)) ? 'none'
-        : get(memberPath(base, key)).data.get('role', 'member') == 'admin' ? 'admin'
-        : 'member';
+        : get(memberPath(base, key)).data.get('role', 'member') in ['owner', 'none', ''] ? 'member'
+        : get(memberPath(base, key)).data.get('role', 'member');
     }
-    function rank(r) { return r == 'owner' ? 3 : r == 'admin' ? 2 : r == 'member' ? 1 : 0; }
+    function rank(r) { return r == 'owner' ? 3 : r == 'admin' ? 2 : r == 'none' ? 0 : 1; }
+    function okRole(r) { return r is string && r.matches('^[a-z0-9_-]{1,20}$') && !(r in ['owner', 'none']); }
     function myRole(base) { return roleOf(base, myKey()); }
     function outranks(base, key) { return rank(myRole(base)) > rank(roleOf(base, key)); }
 
-    // Same defaults as the app: admin can do everything, member nothing,
-    // unless the owner changed it in Roles & permissions.
+    // Same defaults as the app: admin can do everything; everyone else can
+    // send messages and talk to bots, nothing more, unless changed in Settings.
     function rolePerm(base, role, perm) {
       let rp = path(base + '/roles/' + role);
       return exists(rp) && get(rp).data.get('permissions', {}).keys().hasAny([perm])
         ? get(rp).data.permissions[perm] == true
-        : role == 'admin';
+        : (role == 'admin' || perm in ['sendMessages', 'talkToBots']);
     }
     function can(base, perm) {
       let r = myRole(base);
-      return r == 'owner' || ((r == 'admin' || r == 'member') && rolePerm(base, r, perm));
+      return r == 'owner' || (r != 'none' && rolePerm(base, r, perm));
+    }
+    function okLook(d) {
+      return (!d.keys().hasAny(['avatar']) || (d.avatar is string && d.avatar.size() <= 400))
+        && (!d.keys().hasAny(['bubbleColor']) || d.bubbleColor == '' || (d.bubbleColor is string && d.bubbleColor.matches('^#[0-9a-fA-F]{6}$')));
     }
     function iAmMuted(base) {
       return exists(memberPath(base, myKey())) && get(memberPath(base, myKey())).data.get('muted', false) == true;
@@ -105,14 +112,16 @@ service cloud.firestore {
           && d.keys().hasOnly(['nameKey', 'claimedAt']) && d.nameKey == myKey()
           && getAfter(memberPath(base, myKey())).data.get('role', '') == 'owner')
         || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
-        || (coll == 'roles' && id in ['admin', 'member'] && can(base, 'manageRoles'))
-        || (coll == 'bots' && can(base, 'manageBots') && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')))
+        || (coll == 'roles' && okRole(id) && can(base, 'manageRoles'))
+        || (coll == 'bots' && can(base, 'manageBots') && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
+        || (coll == 'bots' && id == 'double-' + myKey() && d.get('doubleOf', '') == myKey()
+            && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
         || (coll == 'botSettings' && can(base, 'manageBots'))
         // messages: your own, under your own name, unless you're muted
         || (coll == 'messages' && d.text is string && d.text.size() >= 1 && d.text.size() <= 4000
             && d.ts is number && okColor(d.get('colorVar', '--muted')) && !iAmMuted(base) && (
               (d.senderType == 'human' && d.senderName == profile().name
-                && d.get('senderKey', myKey()) == myKey())
+                && d.get('senderKey', myKey()) == myKey() && can(base, 'sendMessages'))
               // bot replies are written by whichever open tab generated them,
               // always under that bot's real name
               || (d.senderType == 'bot' && d.botId is string && botExists(base, d.botId)
@@ -121,6 +130,14 @@ service cloud.firestore {
         || (coll == 'typingHumans' && id == myKey())
         || (coll == 'typingBots' && botExists(base, id))
         || (coll == 'kicks' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
+        || (coll == 'settings' && id == 'pins' && can(base, 'manageRoom'))
+        || (coll == 'memory' && can(base, 'sendMessages'))
+        || (coll == 'lessons' && can(base, 'talkToBots') && d.get('byKey', '') == myKey()
+            && d.better is string && d.better.size() <= 400)
+        || (coll == 'tasks' && can(base, 'sendMessages') && d.get('byKey', '') == myKey()
+            && d.text is string && d.text.size() >= 1 && d.text.size() <= 200)
+        || (coll == 'scores' || coll == 'games')
+        || (coll == 'backups' && isOwnerKey(base, myKey()))
       );
     }
 
@@ -129,20 +146,22 @@ service cloud.firestore {
       return chatColl(coll) && hasIdentity() && (
         // your own record: name/colour/last seen only (never your role or mute)
         (coll == 'members' && id == myKey()
-          && changed().hasOnly(['name', 'colorVar', 'lastSeen', 'invited'])
+          && changed().hasOnly(['name', 'colorVar', 'lastSeen', 'invited', 'avatar', 'bubbleColor'])
           && (!changed().hasAny(['name']) || d.name == profile().name)
-          && okColor(d.get('colorVar', '--muted')))
+          && okColor(d.get('colorVar', '--muted')) && okLook(d))
         // someone below you: role (member/admin) and mute
         || (coll == 'members' && id != myKey() && outranks(base, id)
           && changed().hasOnly(['role', 'muted'])
-          && (!changed().hasAny(['role']) || d.role in ['member', 'admin'])
+          && (!changed().hasAny(['role']) || okRole(d.role))
           && (!changed().hasAny(['role']) || can(base, 'manageMembers'))
           && (!changed().hasAny(['muted']) || can(base, 'muteMembers') || can(base, 'manageRoles')))
         || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
-        || (coll == 'roles' && id in ['admin', 'member'] && can(base, 'manageRoles'))
+        || (coll == 'roles' && okRole(id) && can(base, 'manageRoles'))
         || (coll == 'bots' && can(base, 'manageBots')
           && (!changed().hasAny(['name']) || okName(d.name))
-          && (!changed().hasAny(['colorVar']) || okColor(d.colorVar)))
+          && (!changed().hasAny(['colorVar']) || okColor(d.colorVar)) && okLook(d))
+        || (coll == 'bots' && id == 'double-' + myKey() && d.get('doubleOf', '') == myKey()
+            && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
         // anyone's open tab can use up a small bot's granted replies, one at a time
         || (coll == 'bots' && changed().hasOnly(['speaksLeft'])
           && d.speaksLeft is number && d.speaksLeft >= 0 && d.speaksLeft < resource.data.get('speaksLeft', 0))
@@ -151,6 +170,18 @@ service cloud.firestore {
         || (coll == 'typingHumans' && id == myKey())
         || (coll == 'typingBots' && botExists(base, id))
         || (coll == 'kicks' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
+        || (coll == 'settings' && id == 'pins' && can(base, 'manageRoom'))
+        || (coll == 'memory' && can(base, 'sendMessages'))
+        || (coll == 'tasks' && can(base, 'sendMessages') && changed().hasOnly(['done', 'doneBy']))
+        || (coll == 'scores' || coll == 'games')
+        || (coll == 'backups' && isOwnerKey(base, myKey()))
+        // voting in a poll: only your own vote changes
+        || (coll == 'messages' && resource.data.keys().hasAny(['poll']) && changed().hasOnly(['votes'])
+            && d.votes.diff(resource.data.get('votes', {})).affectedKeys().hasOnly([myKey()]))
+        // editing your own message
+        || (coll == 'messages' && resource.data.get('senderType', '') == 'human'
+            && resource.data.get('senderKey', '') == myKey() && changed().hasOnly(['text', 'edited'])
+            && d.text is string && d.text.size() >= 1 && d.text.size() <= 4000)
       );
     }
 
@@ -159,7 +190,9 @@ service cloud.firestore {
         // removing someone below you (not yourself: rejoining fresh would undo a mute)
         (coll == 'members' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
         || (coll == 'bots' && can(base, 'manageBots'))
+        || (coll == 'bots' && id == 'double-' + myKey())
         || (coll == 'botSettings' && can(base, 'manageBots'))
+        || (coll == 'roles' && okRole(id) && !(id in ['admin', 'member']) && can(base, 'manageRoles'))
         || (coll == 'messages' && (
               resource.data.get('senderKey', '') == myKey()
               || (resource.data.get('senderType', '') == 'human' && resource.data.get('senderName', '').lower() == myKey())
@@ -168,6 +201,11 @@ service cloud.firestore {
         || (coll == 'typingHumans' && (id == myKey() || can(base, 'manageMembers')))
         || (coll == 'typingBots')
         || (coll == 'kicks' && (id == myKey() || can(base, 'manageMembers')))
+        || (coll == 'memory' && can(base, 'manageBots'))
+        || (coll == 'lessons' && (resource.data.get('byKey', '') == myKey() || can(base, 'manageBots')))
+        || (coll == 'tasks' && (resource.data.get('byKey', '') == myKey() || can(base, 'deleteMessages')))
+        || (coll == 'scores' && can(base, 'clearChat'))
+        || (coll == 'backups' && isOwnerKey(base, myKey()))
       );
     }
 
@@ -203,6 +241,22 @@ service cloud.firestore {
             && getAfter(pinPath(request.resource.data.nameKey)).data.pin == request.resource.data.pin)
         );
       allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Private chats with a bot: only the person they belong to can see or write them.
+    match /dms/{owner}/{bot}/{coll}/{id} {
+      allow read, write: if bot.matches('^[A-Za-z0-9_-]{1,40}$') && chatColl(coll) && hasIdentity() && myKey() == owner;
+    }
+    match /dmIndex/{owner} {
+      allow read, write: if hasIdentity() && myKey() == owner;
+    }
+
+    // The list of chats (Chat 1-4 are built in; new ones are made in Settings).
+    match /chatList/{id} {
+      allow read: if signedIn();
+      allow create, update: if id.matches('^(default|chat[0-9]{1,2})$') && hasIdentity()
+        && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+      allow delete: if hasIdentity() && isOwnerKey(root(), myKey());
     }
 
     // The PIN for each name. Nobody can read these, not even the owner.

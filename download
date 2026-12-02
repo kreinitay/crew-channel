@@ -1,0 +1,12 @@
+.git
+node_modules
+api
+functions
+lib
+worker.js
+wrangler.jsonc
+.assetsignore
+firestore.rules
+firestore.rules.OLD-undo.txt
+*.md
+*.txt
