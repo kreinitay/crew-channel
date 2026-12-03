@@ -968,6 +968,17 @@
   #filesModal .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
   .files-list{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
   .files-list .who{ font-size:11.5px; color:var(--muted); margin:-2px 0 0 4px; }
+
+  /* ---------- bot badges row ---------- */
+  .rail-item.has-chips{ flex-wrap:wrap; row-gap:4px; }
+  .bot-chips{ flex-basis:100%; display:flex; gap:5px; padding-left:66px; }
+  .bot-chips .mode-badge{ font-family:var(--font-body); text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:700; padding:3px 9px; }
+  .speed-badge[data-speed="instant"], .speed-badge[data-speed="fast"]{ color:#15803d; border-color:color-mix(in srgb, #15803d 40%, var(--border-soft)); background:color-mix(in srgb, #15803d 10%, var(--surface)); }
+  .speed-badge[data-speed="slow"]{ color:#b45309; border-color:color-mix(in srgb, #b45309 40%, var(--border-soft)); background:color-mix(in srgb, #b45309 10%, var(--surface)); }
+  .mode-badge:disabled{ cursor:default; opacity:.75; }
+  .rail-item .poke-btn, .rail-item .bot-menu-btn{ opacity:.7; }
+  .rail-item:hover .poke-btn, .rail-item:hover .bot-menu-btn{ opacity:1; }
+  .rail-item .bot-menu-btn{ border-color:var(--border-soft); }
 </style>
 </head>
 <body>
@@ -2632,6 +2643,16 @@
     setBotAudience(bot.id, next);
     toast(`${bot.name} now reacts unprompted to: ${AUDIENCE_LABEL[next]}.`);
   }
+  const SPEED_ORDER = ["instant", "fast", "normal", "slow"];
+  const SPEED_LABEL = { instant:"Instant", fast:"Fast", normal:"Normal", slow:"Slow", custom:"Custom speed" };
+  const SPEED_DESC = { instant:"answers in about a second", fast:"answers in 2–5 seconds", normal:"answers like a person, about 4–12 seconds", slow:"takes its time, 12–40 seconds" };
+  async function cycleBotSpeed(bot){
+    if (!db || !hasPerm("manageBots")){ toast("Only people who can manage bots can change this."); return; }
+    const cur = SPEED_ORDER.includes(bot.speed) ? bot.speed : "normal";
+    const next = SPEED_ORDER[(SPEED_ORDER.indexOf(cur) + 1) % SPEED_ORDER.length];
+    try { await db.collection(roomPath("bots")).doc(bot.id).update({ speed: next }); toast(`${bot.name}: ${SPEED_LABEL[next]}, ${SPEED_DESC[next]}.`); }
+    catch (e) { toast("Couldn't change that bot's speed."); }
+  }
   async function grantBotSpeaks(id, allowed, addResponses){
     if (!db || !hasPerm("manageBots")) return;
     const current = bots[id] || {};
@@ -3427,8 +3448,7 @@
          <button type="button" class="poke-btn" title="Ask ${bn} to say something" aria-label="Poke ${bn}" ${canSpeak ? "" : "disabled"}>
            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14H11L10 22L21 9H13L13 2Z" fill="currentColor"/></svg>
          </button>`
-      : `<button type="button" class="mode-badge" data-mode="${mode}" title="${MODE_INFO[mode].tip(bn)}">${MODE_INFO[mode].label}</button>
-         <button type="button" class="poke-btn" title="Ask ${bn} to say something" aria-label="Poke ${bn}" ${muted ? "disabled" : ""}>
+      : `<button type="button" class="poke-btn" title="Ask ${bn} to say something" aria-label="Poke ${bn}" ${muted ? "disabled" : ""}>
            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14H11L10 22L21 9H13L13 2Z" fill="currentColor"/></svg>
          </button>`;
     row.innerHTML = `${menuBtn}
@@ -3443,7 +3463,21 @@
     }
     const pokeEl = row.querySelector(".poke-btn");
     if (pokeEl) pokeEl.addEventListener("click", () => pokeBot(bot));
-    const modeEl = row.querySelector(".mode-badge:not(.audience-badge)");
+    if (!isSmall){
+      const can = hasPerm("manageBots");
+      const chips = document.createElement("div"); chips.className = "bot-chips";
+      const aud = AUDIENCE_ORDER.includes(b.audience) ? b.audience : "humans";
+      const sp = SPEED_ORDER.includes(b.speed) ? b.speed : (b.speed === "custom" ? "custom" : "normal");
+      chips.innerHTML =
+        `<button type="button" class="mode-badge" data-mode="${mode}" title="${escapeHtml(MODE_INFO[mode].tip(b.name))}" aria-label="How chatty ${bn} is: ${MODE_INFO[mode].label}. Tap to change.">${MODE_INFO[mode].label}</button>` +
+        `<button type="button" class="mode-badge audience-badge" data-aud="${aud}" title="${escapeHtml(AUDIENCE_TIP[aud](b.name))}" aria-label="Who ${bn} reacts to: ${AUDIENCE_LABEL[aud]}. Tap to change.">${AUDIENCE_LABEL[aud]}</button>` +
+        `<button type="button" class="mode-badge speed-badge" data-speed="${sp}" title="How fast ${bn} answers. Tap to change." aria-label="How fast ${bn} answers: ${SPEED_LABEL[sp]}. Tap to change.">${SPEED_LABEL[sp]}</button>`;
+      if (!can) chips.querySelectorAll(".audience-badge, .speed-badge").forEach((x) => { x.disabled = true; x.title = "Only people who can manage bots can change this."; });
+      row.classList.add("has-chips");
+      row.appendChild(chips);
+      chips.querySelector(".speed-badge").addEventListener("click", () => cycleBotSpeed(bot));
+    }
+    const modeEl = row.querySelector(".mode-badge:not(.audience-badge):not(.speed-badge)");
     if (modeEl) modeEl.addEventListener("click", () => cycleBotMode(bot));
     const audEl = row.querySelector(".audience-badge");
     if (audEl) audEl.addEventListener("click", () => cycleBotAudience(bot));
