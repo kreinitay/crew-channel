@@ -979,6 +979,28 @@
   .rail-item .poke-btn, .rail-item .bot-menu-btn{ opacity:.7; }
   .rail-item:hover .poke-btn, .rail-item:hover .bot-menu-btn{ opacity:1; }
   .rail-item .bot-menu-btn{ border-color:var(--border-soft); }
+
+  /* ---------- commands ---------- */
+  #mention-pop.cmds{ max-width:460px; }
+  .cmd-opt{ display:grid; grid-template-columns:auto 1fr; gap:2px 10px; align-items:baseline; padding:8px 12px; cursor:pointer; }
+  .cmd-opt.active, .cmd-opt:hover{ background:var(--surface-2); }
+  .cmd-opt b{ font-family:var(--font-mono, ui-monospace, monospace); font-size:13px; color:var(--ink); }
+  .cmd-opt span{ font-size:12.5px; color:var(--ink-dim); }
+  .cmd-opt small{ grid-column:2; font-size:11.5px; color:var(--muted); }
+  #hint .cmd-link{ border:0; background:none; padding:0; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  #cmdModal{ position:fixed; inset:0; z-index:57; display:none; align-items:center; justify-content:center; background:color-mix(in srgb, #000 55%, transparent); padding:16px; }
+  #cmdModal.show{ display:flex; }
+  #cmdModal .modal-card{ max-width:620px; max-height:90vh; overflow:auto; }
+  #cmdModal .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .cmd-table{ display:flex; flex-direction:column; margin-top:6px; }
+  .cmd-row{ display:grid; grid-template-columns:150px 1fr; gap:4px 14px; padding:10px 0; border-bottom:1px solid var(--border-soft); }
+  .cmd-row b{ font-family:var(--font-mono, ui-monospace, monospace); font-size:13.5px; }
+  .cmd-row div span{ display:block; font-size:13.5px; }
+  .cmd-row div small{ display:block; font-size:12px; color:var(--muted); margin-top:2px; }
+  .cmd-row button{ justify-self:start; margin-top:6px; border:1px solid var(--border-soft); background:none; color:var(--ink-dim); border-radius:8px; padding:3px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  .cmd-row button:hover{ color:var(--accent); border-color:var(--accent); }
+  .cmd-sec{ font-size:12px; font-weight:800; color:var(--muted); margin:16px 0 2px; }
+  @media (max-width:560px){ .cmd-row{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
@@ -1127,7 +1149,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12L20 4L13 20L11 13L4 12Z" fill="currentColor"/></svg>
           </button>
         </div>
-        <div id="hint">Enter to send · <kbd>Shift</kbd>+Enter for a new line</div>
+        <div id="hint">Enter to send · <kbd>Shift</kbd>+Enter for a new line · <button type="button" class="cmd-link" id="cmdHintBtn">Type / for commands</button></div>
       </div>
     </main>
   </div>
@@ -1466,6 +1488,19 @@
     <div class="modal-head"><h2 id="fileTitle">File</h2><button type="button" class="modal-close" id="fileClose" aria-label="Close">×</button></div>
     <div id="fileBody"></div>
     <div class="file-actions"><button type="button" class="small-btn" id="fileCopy">Copy</button><button type="button" class="small-btn primary" id="fileDownload">Download</button></div>
+  </div>
+</div>
+
+<div id="cmdModal" role="dialog" aria-modal="true" aria-labelledby="cmdTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="cmdTitle">Commands</h2>
+      <button type="button" class="modal-close" id="cmdClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-sub">Type <b>/</b> in the message box and the matching commands show up as you type. Tap "Use" to put one in the box.</p>
+    <div class="cmd-table" id="cmdTable"></div>
   </div>
 </div>
 
@@ -3841,6 +3876,29 @@
   function handleMentionAutocomplete(){
     const ta = $("#msgInput"); const pop = $("#mention-pop");
     const upto = ta.value.slice(0, ta.selectionStart);
+    pop.classList.remove("cmds");
+    const cm = upto.match(/^\/([a-z]{0,12})$/i);
+    if (cm){
+      const q = cm[1].toLowerCase();
+      // A command that works on its own (/trivia, /scores, /help), typed in full: Enter just sends it.
+      if (COMMANDS.some((c) => c.noArg && c.cmd === "/" + q)){ pop.classList.remove("show"); return; }
+      const opts = COMMANDS.filter((c) => c.cmd.slice(1).startsWith(q)).concat(q ? COMMANDS.filter((c) => !c.cmd.slice(1).startsWith(q) && (c.cmd + " " + c.what).toLowerCase().includes(q)) : []);
+      if (!opts.length){ pop.classList.remove("show"); return; }
+      pop.innerHTML = ""; pop.classList.add("cmds");
+      opts.forEach((c, i) => {
+        const row = document.createElement("div");
+        row.className = "mention-opt cmd-opt" + (i === 0 ? " active" : "");
+        row.setAttribute("role", "option");
+        const b = document.createElement("b"); b.textContent = c.cmd;
+        const sp = document.createElement("span"); sp.textContent = c.what;
+        const sm = document.createElement("small"); sm.textContent = "e.g. " + c.ex;
+        row.appendChild(b); row.appendChild(sp); row.appendChild(sm);
+        row.addEventListener("mousedown", (e) => { e.preventDefault(); useCommand(c); });
+        pop.appendChild(row);
+      });
+      pop.classList.add("show");
+      return;
+    }
     const m = upto.match(/(?:^|\s)@([a-zA-Z]{0,20})$/);
     if (!m){ pop.classList.remove("show"); return; }
     const q = m[1].toLowerCase();
@@ -3895,6 +3953,7 @@
       const wait = mineLast ? Math.ceil((mineLast.ts + roomSlow * 1000 - Date.now()) / 1000) : 0;
       if (wait > 0){ toast(`Slow mode is on. Wait ${wait}s.`); return; }
     }
+    if (/^\/(help|commands|\?)$/i.test(text)){ ta.value = ""; autoGrow(); openCommands(); return; }
     if (/^\/task\b/i.test(text)){ ta.value = ""; autoGrow(); addTaskFromText(text.replace(/^\/task\s*/i, "")); return; }
     if (/^\/(scores|leaderboard)\b/i.test(text)){ ta.value = ""; autoGrow(); openBoardCard(); return; }
     ta.value = ""; autoGrow(); $("#mention-pop").classList.remove("show");
@@ -5704,6 +5763,9 @@
     files.textContent = "Files" + (nFiles ? " " + nFiles : "");
     files.addEventListener("click", openFilesModal);
     wrap.appendChild(files);
+    const cmds = document.createElement("button"); cmds.type = "button"; cmds.className = "goal-chip"; cmds.textContent = "/ Commands";
+    cmds.addEventListener("click", openCommands);
+    wrap.appendChild(cmds);
     bar.appendChild(wrap);
   }
   function openGoalModal(){
@@ -6367,6 +6429,56 @@
   }
   $("#filesClose").addEventListener("click", () => $("#filesModal").classList.remove("show"));
   $("#filesModal").addEventListener("click", (e) => { if (e.target.id === "filesModal") $("#filesModal").classList.remove("show"); });
+
+  /* ---- commands: one list, used by the "/" suggestions and the Commands window ---- */
+  const COMMANDS = [
+    { cmd:"/team",   fill:"/team ",   what:"The bots split a job and each does a step. The last one delivers the finished file.", ex:"/team make a page for the league" },
+    { cmd:"/vote",   fill:"/vote ",   what:"Every bot votes yes or no with one reason. You get the count.", ex:"/vote should we add a dark mode?" },
+    { cmd:"/remind", fill:"/remind ", what:"A bot reminds you here at that time. \"remind me …\" and \"תזכיר לי …\" work too.", ex:"/remind Friday at 5 to send the stats" },
+    { cmd:"/task",   fill:"/task ",   what:"Add a card to the work board (To do / Doing / Done).", ex:"/task finish the logo @Pupchi" },
+    { cmd:"/poll",   fill:"/poll ",   what:"A poll people vote on with a tap.", ex:"/poll Pizza or burgers? pizza, burgers" },
+    { cmd:"/trivia", fill:"/trivia ", what:"A bot asks a trivia question. First right answer gets a point.", ex:"/trivia football", noArg:true },
+    { cmd:"/debate", fill:"/debate ", what:"Two bots argue for and against, a few turns each.", ex:"/debate Messi or Ronaldo @Percy @Toma" },
+    { cmd:"/scores", fill:"/scores",  what:"Show the trivia leaderboard.", ex:"/scores", noArg:true },
+    { cmd:"/help",   fill:"/help",    what:"Open the full list of commands.", ex:"/help", noArg:true },
+  ];
+  const OTHER_COMMANDS = [
+    { cmd:"@Name",     what:"Call one bot. It always answers.", ex:"@Gili what do you think?" },
+    { cmd:"@everyone", what:"Call every bot in this chat.", ex:"@everyone who's free Friday?" },
+    { cmd:"@team",     what:"Same as /team.", ex:"@team design a logo for the club" },
+    { cmd:"stop",      what:"Bots go quiet for 5 minutes (they still answer if you @ them). \"שקט\" works too.", ex:"stop" },
+    { cmd:"TASK: / TASK DONE:", what:"Bots write these lines to add or finish work board cards. You can too.", ex:"TASK: buy the domain @Nitay" },
+  ];
+  function useCommand(c){
+    const ta = $("#msgInput");
+    ta.value = c.fill || (c.cmd + " ");
+    $("#mention-pop").classList.remove("show", "cmds");
+    $("#cmdModal").classList.remove("show");
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); autoGrow();
+    if (c.cmd === "/help"){ ta.value = ""; openCommands(); }
+  }
+  function openCommands(){
+    const box = $("#cmdTable"); box.innerHTML = "";
+    const section = (title, list, usable) => {
+      const h = document.createElement("div"); h.className = "cmd-sec"; h.textContent = title; box.appendChild(h);
+      for (const c of list){
+        const row = document.createElement("div"); row.className = "cmd-row";
+        const b = document.createElement("b"); b.textContent = c.cmd;
+        const d = document.createElement("div");
+        const sp = document.createElement("span"); sp.textContent = c.what;
+        const sm = document.createElement("small"); sm.textContent = "e.g. " + c.ex; sm.dir = "auto";
+        d.appendChild(sp); d.appendChild(sm);
+        if (usable && c.cmd !== "/help"){ const u = document.createElement("button"); u.type = "button"; u.textContent = "Use"; u.addEventListener("click", () => useCommand(c)); d.appendChild(u); }
+        row.appendChild(b); row.appendChild(d); box.appendChild(row);
+      }
+    };
+    section("Slash commands", COMMANDS, true);
+    section("Also works", OTHER_COMMANDS, false);
+    $("#cmdModal").classList.add("show");
+  }
+  $("#cmdClose").addEventListener("click", () => $("#cmdModal").classList.remove("show"));
+  $("#cmdModal").addEventListener("click", (e) => { if (e.target.id === "cmdModal") $("#cmdModal").classList.remove("show"); });
+  $("#cmdHintBtn").addEventListener("click", openCommands);
 
   function closeDrawer(){ $("#rail").classList.remove("open"); $("#drawerBackdrop").classList.remove("show"); }
   $("#menuBtn").addEventListener("click", () => { $("#rail").classList.add("open"); $("#drawerBackdrop").classList.add("show"); });
