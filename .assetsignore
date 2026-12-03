@@ -1,0 +1,16 @@
+.git
+node_modules
+api
+functions
+lib
+worker.js
+ai-core.js
+wrangler.jsonc
+.assetsignore
+firestore.rules
+firestore.rules.OLD-undo.txt
+sample.js
+sample (1).js
+download
+*.md
+*.txt
