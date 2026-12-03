@@ -44,7 +44,7 @@ service cloud.firestore {
     function chatColl(coll) {
       return coll in ['members', 'settings', 'roles', 'bots', 'botSettings', 'messages',
                       'claims', 'typingHumans', 'typingBots', 'kicks',
-                      'memory', 'lessons', 'tasks', 'scores', 'games', 'backups'];
+                      'memory', 'lessons', 'tasks', 'scores', 'games', 'backups', 'reminders'];
     }
 
     // ---------- roles inside one chat (base = that chat's path) ----------
@@ -83,6 +83,13 @@ service cloud.firestore {
       return exists(memberPath(base, myKey())) && get(memberPath(base, myKey())).data.get('muted', false) == true;
     }
     function botExists(base, id) { return exists(path(base + '/bots/' + id)); }
+    function siteOwner() { return isOwnerKey(root(), myKey()); }
+    function roomOpen(room) {
+      let cl = path(root() + '/chatList/' + room);
+      return !exists(cl) || get(cl).data.get('private', false) != true
+        || myKey() in get(cl).data.get('access', []) || siteOwner()
+        || exists(path(root() + '/joins/' + room + '_' + myKey()));
+    }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     // ---------- the chat collections ----------
@@ -114,6 +121,7 @@ service cloud.firestore {
         || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
         || (coll == 'roles' && okRole(id) && can(base, 'manageRoles'))
         || (coll == 'bots' && can(base, 'manageBots') && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
+        || (coll == 'bots' && siteOwner() && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
         || (coll == 'bots' && id == 'double-' + myKey() && d.get('doubleOf', '') == myKey()
             && okName(d.get('name', '')) && okColor(d.get('colorVar', '--muted')) && okLook(d))
         || (coll == 'botSettings' && can(base, 'manageBots'))
@@ -136,6 +144,8 @@ service cloud.firestore {
             && d.better is string && d.better.size() <= 400)
         || (coll == 'tasks' && can(base, 'sendMessages') && d.get('byKey', '') == myKey()
             && d.text is string && d.text.size() >= 1 && d.text.size() <= 200)
+        || (coll == 'reminders' && can(base, 'sendMessages') && d.get('byKey', '') == myKey()
+            && d.text is string && d.text.size() >= 1 && d.text.size() <= 200 && d.at is number)
         || (coll == 'scores' || coll == 'games')
         || (coll == 'backups' && isOwnerKey(base, myKey()))
       );
@@ -157,7 +167,7 @@ service cloud.firestore {
           && (!changed().hasAny(['muted']) || can(base, 'muteMembers') || can(base, 'manageRoles')))
         || (coll == 'settings' && id == 'room' && can(base, 'manageRoom'))
         || (coll == 'roles' && okRole(id) && can(base, 'manageRoles'))
-        || (coll == 'bots' && can(base, 'manageBots')
+        || (coll == 'bots' && (can(base, 'manageBots') || siteOwner())
           && (!changed().hasAny(['name']) || okName(d.name))
           && (!changed().hasAny(['colorVar']) || okColor(d.colorVar)) && okLook(d))
         || (coll == 'bots' && id == 'double-' + myKey() && d.get('doubleOf', '') == myKey()
@@ -172,7 +182,11 @@ service cloud.firestore {
         || (coll == 'kicks' && id != myKey() && can(base, 'manageMembers') && outranks(base, id))
         || (coll == 'settings' && id == 'pins' && can(base, 'manageRoom'))
         || (coll == 'memory' && can(base, 'sendMessages'))
-        || (coll == 'tasks' && can(base, 'sendMessages') && changed().hasOnly(['done', 'doneBy']))
+        || (coll == 'tasks' && can(base, 'sendMessages') && changed().hasOnly(['done', 'doneBy', 'status']))
+        || (coll == 'reminders' && changed().hasOnly(['done', 'firedAt']))
+        // a thumbs-up on a bot reply: only your own like changes
+        || (coll == 'messages' && resource.data.get('senderType', '') == 'bot' && changed().hasOnly(['likes'])
+            && d.likes.diff(resource.data.get('likes', {})).affectedKeys().hasOnly([myKey()]))
         || (coll == 'scores' || coll == 'games')
         || (coll == 'backups' && isOwnerKey(base, myKey()))
         // voting in a poll: only your own vote changes
@@ -204,6 +218,7 @@ service cloud.firestore {
         || (coll == 'memory' && can(base, 'manageBots'))
         || (coll == 'lessons' && (resource.data.get('byKey', '') == myKey() || can(base, 'manageBots')))
         || (coll == 'tasks' && (resource.data.get('byKey', '') == myKey() || can(base, 'deleteMessages')))
+        || (coll == 'reminders' && (resource.data.get('byKey', '') == myKey() || can(base, 'manageRoom')))
         || (coll == 'scores' && can(base, 'clearChat'))
         || (coll == 'backups' && isOwnerKey(base, myKey()))
       );
@@ -217,10 +232,10 @@ service cloud.firestore {
       allow delete: if chatDelete(root(), coll, id);
     }
     match /rooms/{room}/{coll}/{id} {
-      allow read: if room.matches('^chat[0-9]{1,2}$') && chatRead(root() + '/rooms/' + room, coll);
-      allow create: if room.matches('^chat[0-9]{1,2}$') && chatCreate(root() + '/rooms/' + room, coll, id);
-      allow update: if room.matches('^chat[0-9]{1,2}$') && chatUpdate(root() + '/rooms/' + room, coll, id);
-      allow delete: if room.matches('^chat[0-9]{1,2}$') && chatDelete(root() + '/rooms/' + room, coll, id);
+      allow read: if room.matches('^chat[0-9]{1,2}$') && roomOpen(room) && chatRead(root() + '/rooms/' + room, coll);
+      allow create: if room.matches('^chat[0-9]{1,2}$') && roomOpen(room) && chatCreate(root() + '/rooms/' + room, coll, id);
+      allow update: if room.matches('^chat[0-9]{1,2}$') && roomOpen(room) && chatUpdate(root() + '/rooms/' + room, coll, id);
+      allow delete: if room.matches('^chat[0-9]{1,2}$') && roomOpen(room) && chatDelete(root() + '/rooms/' + room, coll, id);
     }
 
     // ---------- identity (shared by every chat) ----------
@@ -255,8 +270,39 @@ service cloud.firestore {
     match /chatList/{id} {
       allow read: if signedIn();
       allow create, update: if id.matches('^(default|chat[0-9]{1,2})$') && hasIdentity()
-        && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+        && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'))
+        && request.resource.data.get('access', []) is list && request.resource.data.get('access', []).size() <= 60;
       allow delete: if hasIdentity() && isOwnerKey(root(), myKey());
+    }
+
+    // Invite links for private groups: knowing the code lets you join that one group.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if hasIdentity() && code.matches('^[a-z0-9]{12,24}$')
+        && request.resource.data.room is string && request.resource.data.room.matches('^chat[0-9]{1,2}$')
+        && request.resource.data.keys().hasOnly(['room', 'byKey', 'createdAt'])
+        && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+      allow delete: if hasIdentity() && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+    }
+    match /joins/{jid} {
+      allow get: if hasIdentity() && resource.data.key == myKey();
+      allow list: if hasIdentity() && (isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+      allow create: if hasIdentity()
+        && request.resource.data.keys().hasOnly(['room', 'key', 'code', 'at'])
+        && request.resource.data.key == myKey()
+        && request.resource.data.room is string && request.resource.data.room.matches('^chat[0-9]{1,2}$')
+        && jid == request.resource.data.room + '_' + myKey()
+        && request.resource.data.code is string && request.resource.data.code.matches('^[a-z0-9]{12,24}$')
+        && exists(path(root() + '/invites/' + request.resource.data.code))
+        && get(path(root() + '/invites/' + request.resource.data.code)).data.room == request.resource.data.room;
+      allow delete: if hasIdentity() && (resource.data.key == myKey() || isOwnerKey(root(), myKey()) || can(root(), 'createChats'));
+    }
+    // How much AI the site used today (for the meter in Settings).
+    match /usage/{day} {
+      allow read: if hasIdentity();
+      allow create, update: if hasIdentity() && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().size() <= 80;
     }
 
     // The PIN for each name. Nobody can read these, not even the owner.

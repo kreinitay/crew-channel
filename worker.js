@@ -45,7 +45,10 @@ async function askGroqModel(env, model, prompt, maxTokens) {
   const c = data && data.choices && data.choices[0];
   // Some models (qwen) may "think out loud" in <think> tags first; drop that.
   const text = String((c && c.message && c.message.content) || "").replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
-  return { ok: true, text, truncated: !!c && c.finish_reason === "length", model };
+  const num = (h) => { const v = Number(r.headers.get(h)); return Number.isFinite(v) ? v : null; };
+  // Groq tells us how many requests this model has left today (free plan).
+  const usage = { tokens: (data.usage && data.usage.total_tokens) || 0, left: num("x-ratelimit-remaining-requests"), limit: num("x-ratelimit-limit-requests") };
+  return { ok: true, text, truncated: !!c && c.finish_reason === "length", model, usage };
 }
 
 async function askGroq(env, prompt, tier, maxTokens) {
@@ -84,7 +87,7 @@ async function askGeminiModel(env, model, prompt, maxTokens, noThinking) {
   const parts = (c && c.content && c.content.parts) || [];
   const text = parts.filter((x) => x && typeof x.text === "string" && !x.thought).map((x) => x.text).join("").trim();
   if (!text) return { ok: false, status: 502, detail: "Gemini gave an empty answer" };
-  return { ok: true, text, truncated: !!c && c.finishReason === "MAX_TOKENS", model };
+  return { ok: true, text, truncated: !!c && c.finishReason === "MAX_TOKENS", model, usage: { tokens: (data.usageMetadata && data.usageMetadata.totalTokenCount) || 0 } };
 }
 
 async function askGemini(env, prompt, tier, maxTokens) {
@@ -123,7 +126,8 @@ async function askClaude(env, prompt, tier, maxTokens) {
   if (!r.ok) return { ok: false, status: r.status, detail: (await r.text().catch(() => "")).slice(0, 300) };
   const data = await r.json();
   const text = (data.content || []).filter((b) => b.type === "text").map((b) => b.text).join("").trim();
-  return { ok: true, text, truncated: data.stop_reason === "max_tokens" };
+  const u = data.usage || {};
+  return { ok: true, text, truncated: data.stop_reason === "max_tokens", model, usage: { tokens: (u.input_tokens || 0) + (u.output_tokens || 0) } };
 }
 
 // Returns { status, body } for the caller to send back.
@@ -154,7 +158,8 @@ async function answer(env, body) {
     } catch (e) {
       last = { ok: false, status: 502, detail: String(e) };
     }
-    if (last.ok) return { status: 200, body: { text: last.text, truncated: last.truncated, provider: p, model: last.model || undefined } };
+    if (last.ok) return { status: 200, body: { text: last.text, truncated: last.truncated, provider: p, model: last.model || undefined,
+      usage: Object.assign({ provider: p, model: last.model || "" }, last.usage || {}) } };
     console.error(`${p} error`, last.status, last.detail);
   }
   return { status: last && last.status === 429 ? 429 : 502, body: { error: "AI request failed" } };

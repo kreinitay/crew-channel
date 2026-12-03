@@ -731,6 +731,202 @@
     #composer-wrap{ padding-left:10px; padding-right:10px; }
     #hint{ display:none; }
   }
+
+  /* ---------- foldable side panel + chats list ---------- */
+  .fold-head{
+    display:flex; align-items:center; gap:6px; width:100%; background:none; border:0; padding:4px 6px; margin:0 0 6px;
+    color:var(--rail-muted); cursor:pointer; border-radius:8px; text-align:left; font:inherit;
+  }
+  .fold-head:hover{ background:var(--rail-hover); color:var(--rail-ink); }
+  .fold-head:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .fold-head h2{ margin:0 !important; flex:1; color:inherit !important; }
+  .fold-arrow{ width:16px; height:16px; flex:none; transition:transform .18s ease; }
+  .rail-group.folded .fold-arrow{ transform:rotate(-90deg); }
+  .fold-count{ font-size:11.5px; font-weight:700; color:var(--rail-muted); background:var(--rail-hover); border-radius:99px; padding:1px 8px; }
+  .rail-group.folded .fold-body{ display:none; }
+  .rail-group.folded .fold-head{ margin-bottom:0; }
+  .chat-item{
+    display:flex; align-items:center; gap:10px; width:100%; padding:8px 6px; border-radius:var(--radius-sm);
+    background:none; border:0; color:var(--rail-ink); cursor:pointer; text-align:left; font:inherit;
+  }
+  .chat-item:hover{ background:var(--rail-hover); }
+  .chat-item.here{ background:var(--rail-hover); box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .chat-icon{
+    width:34px; height:34px; flex:none; border-radius:10px; display:grid; place-items:center;
+    font-weight:800; font-size:15px; color:#fff; background:var(--accent);
+  }
+  .chat-icon.work{ background:#2563EB; } .chat-icon.sports{ background:#EA580C; } .chat-icon.hangout{ background:#7C3AED; }
+  .chat-text{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .chat-text b{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-text small{ font-size:12px; color:var(--rail-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-here-tag{ font-size:11px; font-weight:700; color:var(--accent); flex:none; }
+  .rail-newchat{
+    margin-top:6px; padding:10px; border:1px solid var(--rail-border); border-radius:12px; display:flex; flex-direction:column; gap:8px;
+    background:var(--rail-bg);
+  }
+  .rail-newchat input[type=text], .rail-newchat select{
+    width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--rail-border); background:var(--rail-bg);
+    color:var(--rail-ink); font:inherit; font-size:14px;
+  }
+  .rail-newchat .type-row{ display:flex; gap:6px; }
+  .rail-newchat .type-row button{
+    flex:1; padding:7px 4px; border-radius:9px; border:1px solid var(--rail-border); background:none; color:var(--rail-ink);
+    font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+  }
+  .rail-newchat .type-row button.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .rail-newchat .bot-picks{ display:flex; flex-wrap:wrap; gap:5px; }
+  .rail-newchat .bot-picks label{
+    display:flex; align-items:center; gap:4px; font-size:12px; padding:4px 8px; border-radius:99px;
+    border:1px solid var(--rail-border); cursor:pointer; color:var(--rail-ink);
+  }
+  .rail-newchat .mini-label{ font-size:12px; font-weight:700; color:var(--rail-muted); }
+  .rail-newchat .form-actions{ display:flex; gap:6px; }
+  .rail-newchat .form-actions button{
+    flex:1; padding:9px; border-radius:9px; border:1px solid var(--rail-border); background:none; color:var(--rail-ink);
+    font:inherit; font-weight:700; font-size:13px; cursor:pointer;
+  }
+  .rail-newchat .form-actions button.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  @media (prefers-reduced-motion: reduce){ .fold-arrow{ transition:none; } }
+
+  /* ---------- groups: arrow per group ---------- */
+  .grp{ border-radius:12px; }
+  .grp.open{ background:color-mix(in srgb, var(--rail-hover) 60%, transparent); }
+  .grp-row{ display:flex; align-items:center; gap:2px; }
+  .grp-row .chat-item{ flex:1; min-width:0; }
+  .grp-arrow{
+    width:30px; height:44px; flex:none; display:grid; place-items:center; border:0; background:none; border-radius:8px;
+    color:var(--rail-muted); cursor:pointer;
+  }
+  .grp-arrow:hover{ background:var(--rail-hover); color:var(--rail-ink); }
+  .grp-arrow:focus-visible{ outline:2px solid var(--accent); }
+  .grp-arrow .fold-arrow{ transform:rotate(-90deg); }
+  .grp.open .grp-arrow .fold-arrow{ transform:none; }
+  .grp-lock{ font-size:11px; font-weight:700; color:var(--rail-muted); flex:none; }
+  .grp-body{ padding:2px 8px 10px 36px; display:flex; flex-direction:column; gap:2px; }
+  .grp-body .mini-label{ font-size:12px; font-weight:700; color:var(--rail-muted); margin:8px 0 2px; }
+  .grp-member{ display:flex; align-items:center; gap:8px; padding:4px 4px; border-radius:8px; font-size:13.5px; color:var(--rail-ink); }
+  .grp-member .avatar{ width:24px; height:24px; font-size:10px; }
+  .grp-member .nm{ flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .grp-x{ border:0; background:none; color:var(--rail-muted); cursor:pointer; font-size:16px; line-height:1; padding:3px 7px; border-radius:6px; }
+  .grp-x:hover{ color:var(--danger, #c0262d); background:var(--rail-hover); }
+  .grp-empty{ font-size:12.5px; color:var(--rail-muted); padding:2px 4px; }
+  .grp-add{
+    margin-top:4px; padding:6px; border-radius:8px; border:1px dashed var(--rail-border); background:none; color:var(--rail-muted);
+    font:inherit; font-size:12px; font-weight:700; cursor:pointer; text-align:center;
+  }
+  .grp-add:hover{ color:var(--accent); border-color:var(--accent); }
+  .grp-pick{ margin-top:4px; padding:8px; border:1px solid var(--rail-border); border-radius:10px; display:flex; flex-direction:column; gap:6px; background:var(--rail-bg); }
+  .grp-pick .picks{ display:flex; flex-wrap:wrap; gap:5px; }
+  .grp-pick .picks label{
+    display:flex; align-items:center; gap:4px; font-size:12px; padding:4px 8px; border-radius:99px;
+    border:1px solid var(--rail-border); cursor:pointer; color:var(--rail-ink);
+  }
+  .grp-pick input[type=text]{
+    width:100%; padding:8px 10px; border-radius:9px; border:1px solid var(--rail-border); background:var(--rail-bg); color:var(--rail-ink); font:inherit; font-size:14px;
+  }
+  .grp-pick .form-actions{ display:flex; gap:6px; }
+  .grp-pick .form-actions button, .grp-seg button{
+    flex:1; padding:7px; border-radius:9px; border:1px solid var(--rail-border); background:none; color:var(--rail-ink);
+    font:inherit; font-weight:700; font-size:12.5px; cursor:pointer;
+  }
+  .grp-pick .form-actions button.primary, .grp-seg button.on{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  .grp-seg{ display:flex; gap:6px; }
+  .rail-newchat[hidden], .grp-pick[hidden], #railNewChatBtn[hidden]{ display:none !important; }
+
+  /* ---------- goal bar ---------- */
+  #goalBar{ padding:6px 16px; background:var(--header-bg); border-bottom:var(--line-w) solid var(--edge); }
+  #goalBar[hidden]{ display:none; }
+  .goal-btn{
+    display:flex; align-items:center; gap:8px; width:100%; border:0; background:none; padding:4px 0; cursor:pointer;
+    color:var(--ink); font:inherit; text-align:left;
+  }
+  .goal-btn .goal-label{
+    flex:none; font-size:11.5px; font-weight:800; color:var(--accent-ink); background:var(--accent); border-radius:99px; padding:2px 9px;
+  }
+  .goal-btn .goal-text{ flex:1; min-width:0; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .goal-btn.empty .goal-text{ color:var(--muted); font-size:13px; }
+  .goal-btn .goal-notes{ flex:none; font-size:11.5px; color:var(--muted); font-weight:700; }
+  .goal-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  #goalModal{ position:fixed; inset:0; z-index:57; display:none; align-items:center; justify-content:center; background:color-mix(in srgb, #000 55%, transparent); padding:16px; }
+  #goalModal.show{ display:flex; }
+  #goalModal .modal-card{ max-height:90vh; overflow:auto; }
+  #goalModal textarea{
+    width:100%; padding:9px 11px; border-radius:var(--radius-sm); border:var(--line-w) solid var(--border);
+    background:var(--surface-2, var(--surface)); color:var(--ink); font:inherit; font-size:14px; resize:vertical;
+  }
+  #goalModal .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  /* ---------- unread on groups ---------- */
+  .grp-unread{
+    flex:none; min-width:22px; height:22px; padding:0 7px; border-radius:99px; background:var(--accent); color:var(--accent-ink);
+    font-size:12px; font-weight:800; display:grid; place-items:center; font-variant-numeric:tabular-nums;
+  }
+  #menuBtn{ position:relative; }
+  .menu-dot{
+    position:absolute; top:-4px; right:-4px; min-width:18px; height:18px; padding:0 5px; border-radius:99px;
+    background:var(--danger, #d92d20); color:#fff; font-size:10.5px; font-weight:800; display:grid; place-items:center;
+  }
+  .menu-dot[hidden]{ display:none; }
+  /* ---------- AI meter ---------- */
+  .ai-row{ margin-top:10px; }
+  .ai-row .ai-head{ display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; }
+  .ai-row .ai-head small{ font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .ai-model{ display:grid; grid-template-columns:1fr auto; gap:2px 10px; margin-top:6px; font-size:12px; color:var(--ink-dim); }
+  .ai-model .bar{ grid-column:1 / -1; height:7px; border-radius:99px; background:var(--surface-2, #eee); overflow:hidden; }
+  .ai-model .bar span{ display:block; height:100%; border-radius:99px; background:#16a34a; }
+  .ai-model .bar span.low{ background:#d97706; } .ai-model .bar span.out{ background:#dc2626; }
+  .ai-model b{ font-weight:700; color:var(--ink); }
+  .ai-model small{ font-variant-numeric:tabular-nums; color:var(--muted); }
+
+  /* ---------- work board ---------- */
+  #tasksModal .modal-card{ max-width:760px; }
+  .board{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; }
+  .board-col{ background:var(--surface-2, color-mix(in srgb, var(--ink) 4%, transparent)); border-radius:12px; padding:8px; min-height:90px; display:flex; flex-direction:column; gap:6px; }
+  .board-col h4{ margin:2px 4px 4px; font-size:12.5px; font-weight:800; color:var(--ink-dim); display:flex; justify-content:space-between; }
+  .board-col h4 span{ color:var(--muted); font-variant-numeric:tabular-nums; }
+  .board-card{ background:var(--surface); border:1px solid var(--border-soft); border-radius:10px; padding:8px 9px; font-size:13.5px; display:flex; flex-direction:column; gap:5px; }
+  .board-card small{ color:var(--muted); font-size:11.5px; }
+  .board-card .card-btns{ display:flex; gap:4px; justify-content:flex-end; }
+  .board-card .card-btns button{ border:1px solid var(--border-soft); background:none; color:var(--ink-dim); border-radius:7px; padding:2px 8px; font:inherit; font-size:12px; cursor:pointer; }
+  .board-card .card-btns button:hover{ color:var(--accent); border-color:var(--accent); }
+  .board-col.done .board-card{ opacity:.7; }
+  .board-col.done .board-card .t{ text-decoration:line-through; }
+  .board-empty{ font-size:12px; color:var(--muted); padding:4px; }
+  .rem-list{ margin-top:14px; }
+  .rem-list h4{ margin:0 0 6px; font-size:12.5px; font-weight:800; color:var(--ink-dim); }
+  .rem-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid var(--border-soft); font-size:13.5px; }
+  .rem-row .when{ flex:none; font-size:12px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .rem-row .what{ flex:1; min-width:0; }
+  .rem-row button{ border:0; background:none; color:var(--muted); cursor:pointer; font-size:15px; }
+  @media (max-width:640px){ .board{ grid-template-columns:1fr; } }
+  /* ---------- likes ---------- */
+  .like-row{ display:flex; gap:6px; margin-top:4px; }
+  .like-btn{
+    border:1px solid var(--border-soft); background:var(--surface); color:var(--ink-dim); border-radius:99px; padding:1px 9px;
+    font:inherit; font-size:12px; cursor:pointer; display:inline-flex; gap:4px; align-items:center; font-variant-numeric:tabular-nums;
+  }
+  .like-btn.on{ border-color:var(--accent); color:var(--ink); background:color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+  .like-btn.zero{ opacity:0; transition:opacity .15s; }
+  .msg-row:hover .like-btn.zero, .like-btn.zero:focus-visible{ opacity:1; }
+  @media (hover:none){ .like-btn.zero{ opacity:.55; } }
+  .botw{ font-size:11px; font-weight:800; color:#a16207; background:#fef3c7; border-radius:99px; padding:1px 7px; margin-left:4px; white-space:nowrap; }
+  .week-row{ display:flex; justify-content:space-between; font-size:13px; padding:4px 0; border-bottom:1px solid var(--border-soft); }
+  .week-row b{ font-variant-numeric:tabular-nums; }
+  /* ---------- skills ---------- */
+  .skill-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .skill-chips label{ display:flex; align-items:center; gap:5px; font-size:12.5px; padding:5px 9px; border-radius:99px; border:1px solid var(--border-soft); cursor:pointer; }
+  .skill-chips label:has(input:checked){ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
+  /* ---------- search all groups ---------- */
+  .search-all{ display:flex; align-items:center; gap:5px; font-size:12.5px; font-weight:700; color:var(--ink-dim); white-space:nowrap; cursor:pointer; }
+  #searchResults{ background:var(--surface); border-bottom:var(--line-w) solid var(--edge); max-height:45vh; overflow:auto; padding:4px 10px 8px; }
+  #searchResults[hidden]{ display:none; }
+  .sr-item{ display:flex; flex-direction:column; gap:2px; width:100%; text-align:left; border:0; background:none; padding:8px 6px; border-radius:8px; cursor:pointer; color:var(--ink); font:inherit; border-bottom:1px solid var(--border-soft); }
+  .sr-item:hover{ background:color-mix(in srgb, var(--ink) 5%, transparent); }
+  .sr-item .sr-top{ display:flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); }
+  .sr-item .sr-group{ font-weight:800; color:var(--accent-ink); background:var(--accent); border-radius:99px; padding:0 8px; }
+  .sr-item .sr-text{ font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sr-item mark{ background:color-mix(in srgb, #facc15 55%, transparent); color:inherit; border-radius:3px; }
+  .sr-empty{ font-size:13px; color:var(--muted); padding:8px 4px; }
+  .msg-row.flash .bubble{ box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
 </style>
 </head>
 <body>
@@ -804,15 +1000,35 @@
 
   <div class="body-grid">
     <nav id="rail">
-      <div class="rail-group">
+      <div class="rail-group" data-fold="chats" id="chatsGroup">
+        <h2>Groups</h2>
+        <div class="rail-list" id="railChatList"></div>
+        <button type="button" class="rail-add-btn" id="railNewChatBtn" hidden>+ New group</button>
+        <div class="rail-newchat" id="railNewChatForm" hidden>
+          <input type="text" id="railNewChatName" maxlength="30" placeholder="Group name, e.g. Homework" autocomplete="off">
+          <div class="mini-label">Type</div>
+          <div class="type-row" id="railNewChatType">
+            <button type="button" data-vibe="hangout" class="on">Hangout</button>
+            <button type="button" data-vibe="work">Work</button>
+            <button type="button" data-vibe="sports">Sports</button>
+          </div>
+          <div class="mini-label">Bots in it</div>
+          <div class="bot-picks" id="railNewChatBots"></div>
+          <div class="form-actions">
+            <button type="button" id="railNewChatCancel">Cancel</button>
+            <button type="button" class="primary" id="railNewChatCreate">Create</button>
+          </div>
+        </div>
+      </div>
+      <div class="rail-group" data-fold="people">
         <h2>People</h2>
         <div class="rail-list" id="humanList"></div>
       </div>
-      <div class="rail-group">
+      <div class="rail-group" data-fold="bots">
         <h2>Bots</h2>
         <div class="rail-list" id="botList"></div>
       </div>
-      <div class="rail-group" id="dmGroup" hidden>
+      <div class="rail-group" id="dmGroup" data-fold="dms" hidden>
         <h2>Private chats</h2>
         <div class="rail-list" id="dmList"></div>
       </div>
@@ -821,7 +1037,9 @@
     <main>
       <div id="banner"></div>
       <div id="pinBar" hidden></div>
-      <div id="searchBar" hidden><input type="search" id="searchInput" placeholder="Search messages…" autocomplete="off"><span id="searchCount"></span></div>
+      <div id="goalBar" hidden></div>
+      <div id="searchBar" hidden><input type="search" id="searchInput" placeholder="Search messages…" autocomplete="off"><label class="search-all"><input type="checkbox" id="searchAll"> All groups</label><span id="searchCount"></span></div>
+      <div id="searchResults" hidden></div>
       <div id="thread">
         <div class="empty-state" id="emptyState">
           <strong>This is the start of Crew Channel.</strong>
@@ -885,6 +1103,16 @@
         <select id="roomSlowInput"><option value="0">Off</option><option value="5">5 seconds</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option></select>
       </div>
       <div class="inline-form"><button type="button" class="small-btn primary" id="roomSaveBtn">Save chat settings</button></div>
+    </div>
+
+    <div class="modal-section">
+      <h3>Bot of the week</h3>
+      <div id="weekBoard"><div class="hint">Give 👍 to bot replies you like. The bot with the most 👍 in a week wins the badge for the next week.</div></div>
+    </div>
+
+    <div class="modal-section">
+      <h3>AI use today</h3>
+      <div id="aiMeter"><div class="hint">Nothing used yet today.</div></div>
     </div>
 
     <div class="modal-section">
@@ -1110,6 +1338,11 @@
         <select id="botRankInput"></select>
       </div>
       <div class="field">
+        <label>Skills</label>
+        <div class="skill-chips" id="botSkills"></div>
+        <span class="hint">Team jobs give each step to the bot with the right skill.</span>
+      </div>
+      <div class="field">
         <label for="botTagsInput">Tags</label>
         <input type="text" id="botTagsInput" maxlength="120" placeholder="e.g. work, basketball, ideas">
       </div>
@@ -1169,6 +1402,31 @@
   </div>
 </div>
 
+<div id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="goalTitle">Goal &amp; notes</h2>
+      <button type="button" class="modal-close" id="goalClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label for="goalInput">This group's goal</label>
+      <textarea id="goalInput" maxlength="300" rows="3" placeholder="e.g. Build the basketball league site by Friday"></textarea>
+      <div class="hint">Every bot in this group keeps it in mind and works toward it. Leave it empty for no goal.</div>
+    </div>
+    <div class="field">
+      <label for="notesInput">Crew notes: every bot, in every group</label>
+      <textarea id="notesInput" maxlength="1500" rows="7" placeholder="Things all the bots should always know. e.g. The league site uses blue and orange. Nitay's team plays on Mondays."></textarea>
+      <div class="hint">All bots in all groups read these before they answer.</div>
+    </div>
+    <div class="inline-form">
+      <button type="button" class="small-btn" id="goalCancel">Cancel</button>
+      <button type="button" class="small-btn primary" id="goalSave">Save</button>
+    </div>
+  </div>
+</div>
+
 <div id="mapModal" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
   <div class="modal-card">
     <div class="modal-head"><h2 id="mapTitle">Crew map</h2><button type="button" class="modal-close" id="mapClose" aria-label="Close">×</button></div>
@@ -1190,13 +1448,14 @@
 <div id="tasksModal" role="dialog" aria-modal="true" aria-labelledby="tasksTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <h2 id="tasksTitle">Tasks</h2>
+      <h2 id="tasksTitle">Work board</h2>
       <button type="button" class="modal-close" id="tasksClose" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <p class="modal-sub">This chat's to-do list. Bots see it too, and Dana keeps it updated. Quick add: type <b>/task</b> in the chat.</p>
-    <div id="taskList"></div>
+    <p class="modal-sub">This group's work: To do, Doing, Done. Bots see it, add to it, and move their own cards during team jobs. Quick add: <b>/task</b>. Reminders: <b>remind me Friday at 5 to send the stats</b>.</p>
+    <div id="taskList" class="board"></div>
+    <div class="rem-list" id="remList"></div>
     <div class="inline-form">
       <input type="text" id="taskText" maxlength="200" placeholder="What needs doing?">
       <select id="taskWho"></select>
@@ -1395,6 +1654,7 @@
   let rolePerms = { admin: DEFAULT_ROLE_PERMS.admin, member: DEFAULT_ROLE_PERMS.member };
   let customRanks = {}; // rank id -> { name, color, emoji, show }
   let crewMemory = { facts: [], summary: "" };
+  let groupGoal = "", crewNotes = "";
   let lessons = [];   // [{id, botId, bad, better}]
   let tasks = {};     // id -> {text, who, done, byKey, ts}
   let scores = {};    // nameKey -> {name, points}
@@ -1774,7 +2034,12 @@
       .filter(([id]) => !ROOMS.some((r) => r.id === id) && /^chat[0-9]{1,2}$/.test(id))
       .map(([id, o]) => Object.assign(fix({ id, label:id, sub:"" }, o), { order: Number(o.order) || 99 }))
       .sort((a, b) => a.order - b.order);
-    return built.concat(extra).filter((r) => !r.hidden);
+    const meKey = (typeof myNameKey !== "undefined" && myNameKey) || (typeof identity !== "undefined" && identity && identity.name ? String(identity.name).trim().toLowerCase() : "");
+    const siteOwner = typeof globalOwnerKey !== "undefined" && !!meKey && meKey === globalOwnerKey;
+    return built.concat(extra).filter((r) => !r.hidden).map((r) => {
+      const o = chatListDocs[r.id] || {};
+      return Object.assign(r, { private: r.id !== "default" && o.private === true, access: Array.isArray(o.access) ? o.access.slice(0, 60) : [] });
+    }).filter((r) => !r.private || siteOwner || (meKey && r.access.includes(meKey)) || joinedRoomsLS().includes(r.id));
   }
   function roomBase(id){ return (!id || id === "default") ? "" : "rooms/" + id + "/"; }
   let ROOM_ID = null;
@@ -1997,7 +2262,7 @@
     db.doc(roomPath("settings/owner")).onSnapshot((snap) => {
       roomOwnerKey = (snap.exists && snap.data().nameKey) || null;
       if (!ROOM_ID || ROOM_ID === "default") globalOwnerKey = roomOwnerKey;
-      renderHumanRail(); renderBotRail(); renderRoomName(); renderModalIfOpen(); renderMessages();
+      renderHumanRail(); renderRailChats(); renderBotRail(); renderRoomName(); renderModalIfOpen(); renderMessages();
     }, () => {});
     if (ROOM_ID && ROOM_ID !== "default"){
       db.doc("settings/owner").get().then((s) => { globalOwnerKey = (s.exists && s.data().nameKey) || null; }).catch(() => {});
@@ -2028,7 +2293,7 @@
   }
   function startHeartbeat(){
     clearInterval(heartbeatTimer);
-    heartbeatTimer = setInterval(() => { beat(); updateHereCount(); renderHumanRail(); }, 45000);
+    heartbeatTimer = setInterval(() => { beat(); updateHereCount(); renderHumanRail(); renderRailChats(); }, 45000);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ beat(); } else { stopTyping(); } });
   }
   function updateHereCount(){
@@ -2061,7 +2326,7 @@
       for (const doc of snap.docs) next[doc.id] = doc.data() || {};
       members = next;
       updateHereCount();
-      renderHumanRail();
+      renderHumanRail(); renderRailChats();
       renderBotRail();
       renderRoomName();
       renderModalIfOpen();
@@ -2089,7 +2354,7 @@
         }
       }
       rolePerms = next; customRanks = ranks;
-      renderHumanRail(); renderBotRail(); renderRoomName(); renderModalIfOpen(); renderMessages(); applyMuteState();
+      renderHumanRail(); renderRailChats(); renderBotRail(); renderRoomName(); renderModalIfOpen(); renderMessages(); applyMuteState();
     }, () => {});
   }
   let roomVibe = "hangout", roomMaxChimes = 1, roomBudget = "save", roomVibeBefore = "hangout";
@@ -2191,6 +2456,7 @@
       for (const doc of snap.docs) next[doc.id] = doc.data() || {};
       bots = next;
       botsLoaded = true;
+      try { renderRailChats(); } catch (e) {}
       applyBotCopy();
       renderBotRail();
       renderMessages(); // bot data may arrive after messages first rendered — refresh their tags
@@ -2567,6 +2833,17 @@
   }
   renderRoomChoices();
   // Coming back from a name change or a PIN reset: skip the room picker once.
+  (function captureInvite(){
+    try {
+      const q = new URLSearchParams(location.search);
+      const room = q.get("join"), code = q.get("code");
+      if (room && code && /^chat[0-9]{1,2}$/.test(room) && /^[a-z0-9]{12,24}$/.test(code)){
+        sessionStorage.setItem("crewchannel_join", JSON.stringify({ room, code }));
+        sessionStorage.setItem(RESUME_ROOM_KEY, room);
+      }
+      if (room || code) history.replaceState(null, "", location.pathname);
+    } catch (e) {}
+  })();
   (function resumeRoomIfAsked(){
     let id = null;
     try { id = sessionStorage.getItem(RESUME_ROOM_KEY); sessionStorage.removeItem(RESUME_ROOM_KEY); } catch (e) {}
@@ -2580,7 +2857,7 @@
     store.collection("chatList").onSnapshot((snap) => {
       const next = {}; snap.forEach((d) => { next[d.id] = d.data() || {}; });
       chatListDocs = next; chatListReadyDone();
-      renderRoomChoices(); renderModalIfOpen();
+      renderRoomChoices(); renderModalIfOpen(); renderRailChats();
     }, () => chatListReadyDone());
   });
   function goToRoom(id){
@@ -2608,6 +2885,7 @@
       throw err;
     }
     const data = await res.json();
+    logAiUsage(data.usage);
     return { text: data.text || "", truncated: !!data.truncated };
   }
   // Firestore has no built-in "lease a lock" primitive like Claude's db
@@ -2647,7 +2925,7 @@
     $("#whoamiText").appendChild(document.createTextNode(identity.name));
 
     renderBotRail();
-    renderHumanRail();
+    renderHumanRail(); renderRailChats();
 
     // Self-hosted build: Firestore stands in for Claude's "db" capability
     // (same collection/doc/onSnapshot/where/limit shapes), and /api/sample
@@ -2668,6 +2946,7 @@
       showBanner("Live sync isn't available in this view, so messages won't be shared or saved. Open this page from your Claude artifacts to chat for real.");
     } else {
       myNameKey = nameKeyFor(identity.name);
+      await joinFromInvite();
       subscribeOwner();
       subscribeMembers();
       subscribeRoles();
@@ -2838,6 +3117,8 @@
     if (!$("#rolesModal").classList.contains("show")) return;
     renderChatSettings();
     renderChatsSection();
+    renderAiMeter();
+    renderWeekBoard();
     renderMemoryList();
     renderBoard();
     $("#notifyInput").value = notifyPref();
@@ -3046,7 +3327,7 @@
          </button>`;
     row.innerHTML = `${menuBtn}
       <div class="avatar bot" style="background:var(${cv(b.colorVar)});${(isSmall ? !canSpeak : muted) ? "opacity:.5;" : ""}">${escapeHtml(initials(b.name))}<span class="presence-dot"></span></div>
-      <div class="meta"><div class="name"><span>${bn}</span>${botTagHtml(b.level)}</div><div class="role">${escapeHtml(b.role || "")}</div></div>
+      <div class="meta"><div class="name"><span>${bn}</span>${botTagHtml(b.level)}${id === botOfWeekId() ? `<span class="botw" title="Bot of the week">🏆</span>` : ""}</div><div class="role">${escapeHtml(b.role || "")}</div></div>
       ${trailing}`;
     paintAvatar(row.querySelector(".avatar"), b.avatar);
     row.querySelector(".avatar").addEventListener("click", () => openBotCard(id));
@@ -3318,7 +3599,7 @@
     room.onConnection((c) => setLive(c, c ? "live" : "reconnecting"));
     room.onPeers((change) => {
       peers = change.peers.slice();
-      renderHumanRail();
+      renderHumanRail(); renderRailChats();
       updateTypingLine();
       updateThinkingDots();
     });
@@ -3488,6 +3769,14 @@
       // for as long as the two of them keep replying to each other.
       if (mentioned.length >= 2 && !/@everyone/i.test(text)) payload.huddle = mentioned.map(b => b.id);
       if (replyTo){ payload.quote = { id: replyTo.id, name: replyTo.senderName || "", text: String(replyTo.text || "").slice(0, 140) }; }
+      if (isReminderText(text)){
+        const rem = await createReminder(text);
+        if (!rem){ ta.value = text; autoGrow(); return; }
+        Object.assign(payload, { cmd: "remind", remindAt: rem.at }); delete payload.huddle;
+        cancelReply();
+        await db.collection(roomPath("messages")).add(payload);
+        return;
+      }
       const cmd = parseCommand(text, mentioned);
       if (cmd && cmd.error){ toast(cmd.error, 5000); ta.value = text; autoGrow(); return; }
       if (cmd){ delete payload.huddle; Object.assign(payload, cmd); }
@@ -3520,6 +3809,8 @@
       const docs = snap.docs.slice().reverse().map(d => Object.assign({ id:d.id }, d.data()));
       messages = docs;
       renderMessages();
+      jumpToSearchHit();
+      if (!isDM() && document.visibilityState === "visible") markSeen(hereId(), Date.now());
 
       if (!initialLoadDone){
         initialLoadDone = true;
@@ -3537,6 +3828,7 @@
         maybeNotify(m);
         if (isDM()){ const b = botById(dmBotId()); if (b) touchDMIndex(b.id, b, m.senderType === "bot"); }
         if (handleSpecial(change.doc.id, m)) continue;
+        if (m.teamMeta || m.voteMeta || m.remindMeta) continue; // team jobs, votes and reminders run on their own
         if (m.senderType === "human" && !m.cmd) countForMemory(change.doc.id);
         const fromBot = m.senderType === "bot";
         // Safety cap — an AI-only exchange can answer itself for a while, but
@@ -3695,7 +3987,7 @@
     who.appendChild(document.createTextNode(mine ? "You" : (m.senderName || "Someone")));
     if (isBot){
       const b = botById(m.botId);
-      who.insertAdjacentHTML("beforeend", botTagHtml(b ? b.level : "full") + (b && b.rank ? roleTagHtml(b.rank) : ""));
+      who.insertAdjacentHTML("beforeend", botTagHtml(b ? b.level : "full") + (b && b.rank ? roleTagHtml(b.rank) : "") + (m.botId && m.botId === botOfWeekId() ? `<span class="botw" title="Bot of the week">🏆 bot of the week</span>` : ""));
     } else {
       const mk = nameKeyFor(m.senderName || "");
       if (members[mk]) who.insertAdjacentHTML("beforeend", roleTagHtml(roleOfKey(mk)));
@@ -3789,6 +4081,7 @@
     if (m.poll && Array.isArray(m.poll.options)) bubble.appendChild(buildPoll(m));
     col.appendChild(bubble);
     if (Array.isArray(m.files)) for (const f of m.files.slice(0, 3)) col.appendChild(buildFileCard(f));
+    if (isBot && m.id && db && !isDM()) col.appendChild(buildLikeRow(m));
     row.appendChild(col);
     return row;
   }
@@ -3838,7 +4131,11 @@
         : (bot.job ? `YOUR PART IN THIS CREW: ${bot.job}` : ""),
       people.length ? `People in this chat: ${people.join(", ")}.` : "",
       memoryBlock(),
+      (groupGoal && !isDM()) ? `THIS GROUP'S GOAL (keep it in mind and steer toward it when it fits): ${groupGoal}` : "",
+      crewNotes ? `CREW NOTES (shared with every bot in every group, always true):\n${crewNotes.slice(0, saving() ? 800 : 1500)}` : "",
       lessonBlock(bot),
+      likedBlock(bot),
+      skillsOf(bot).length ? `YOUR SKILLS: ${skillsOf(bot).map((k) => (SKILLS[k] || {}).label || k).join(", ")}. Lean on them when they fit.` : "",
       moodOf(bot) ? `YOUR MOOD TODAY: ${MOOD_TEXT[moodOf(bot)]}. Let it color how you talk a little; don't announce it.` : "",
       isAsleep(bot) ? "It's your sleeping time. A message just woke you up, so you're sleepy and brief, and you'd rather talk tomorrow." : "",
       taskBlock(),
@@ -3869,6 +4166,26 @@
     const keep = saving() ? ((opts.consider && !opts.addressed) ? 12 : 20) : 50;
     const transcript = messages.slice(-keep).map((m) => saving() ? transcriptLine(Object.assign({}, m, { text: String(m.text || "").slice(0, 300) })) : transcriptLine(m)).join("\n");
     let task;
+    if (opts.team){
+      const t = opts.team;
+      let budget = 9000;
+      const prev = (t.prev || []).map((p, i, all) => {
+        const latest = i === all.length - 1;
+        let out = `${p.name} did: ${String(p.text || "").slice(0, latest ? 1500 : 500)}`;
+        if (latest) for (const f of p.files || []){
+          const c = String(f.content || "").slice(0, Math.max(0, budget)); budget -= c.length;
+          if (c) out += `\n[file ${f.name}]\n${c}`;
+        }
+        return out;
+      }).join("\n\n");
+      const finalStep = t.n === t.total;
+      return lines + `\n\nTEAM JOB for ${t.asker}: "${t.ask}"\nThe plan:\n${t.plan}\n\n` +
+        (prev ? `What the team did so far:\n${prev}\n\n` : "") +
+        `You are step ${t.n} of ${t.total}. Your part: ${t.task}\n` +
+        (finalStep
+          ? "You're the last step: deliver the finished result now. If it's something to make (page, document, code, logo), put the complete finished file in one file block, building on the team's earlier work instead of starting over. Add one short line for " + t.asker + "."
+          : "Do your part now, concrete and focused. If your part is a draft, list or file, put it in a file block. End by handing off to the next bot by name, in one short line.");
+    }
     if (opts.debate){
       const d = opts.debate;
       task = `You're in a debate in this chat about: "${d.topic}". Your opponent is ${d.other}. You argue ${d.side === "for" ? "FOR it" : "AGAINST it"}. This is turn ${d.n} of ${DEBATE_TURNS}. Make your point in 1 to 3 punchy sentences, and answer ${d.other}'s last point directly if there is one.${d.n >= DEBATE_TURNS - 1 ? " This is your closing line, make it count." : ""}`;
@@ -3904,6 +4221,7 @@
   // instantly, like a person who happened to be looking at their phone.
   const MAKER_RE = /\b(make|build|create|write|design|draw|code|plan|page|site|website|logo|script|game|document)\b|תבנה|תעשה|תכתוב|תעצב|תצייר|צור|תכין|אתר|דף|לוגו|קוד|תוכנית/i;
   function effortTokens(bot, opts){
+    if (opts && opts.team) return opts.team.n === opts.team.total ? 2800 : 1500;
     const t = opts && opts.makerText;
     if (t && MAKER_RE.test(t) && bot.effort !== "chill") return 2800; // room for a real file
     return bot.effort === "hard" ? (saving() ? 800 : 1100) : bot.effort === "chill" ? 200 : (saving() ? 350 : 450);
@@ -3965,7 +4283,7 @@
       opts.lastSenderName = opts.lastSenderName || triggerMsg.senderName;
     }
 
-    const total = opts.greet ? 1500 + Math.random() * 2500 : pickReplyDelay(bot);
+    const total = opts.greet ? 1500 + Math.random() * 2500 : opts.team ? 1500 + Math.random() * 2000 : pickReplyDelay(bot);
     const started = Date.now();
     let typingShown = false;
     try {
@@ -4007,6 +4325,8 @@
       if (Date.now() < quietUntil && (opts.consider || opts.idle || opts.daily || opts.story || opts.lastSenderType === "bot") && !opts.addressed && !opts.debate) return;
       // "TASK: ..." lines go on the task board instead of into the chat.
       text = text.split("\n").filter((line) => {
+        const dn = line.match(/^\s*[-*]?\s*TASK DONE:\s*(.+)$/i);
+        if (dn){ markTaskDoneByText(dn[1]); return false; }
         const t = line.match(/^\s*[-*]?\s*TASK:\s*(.+)$/i);
         if (t){ addTaskFromText(t[1], bot.name); return false; }
         return true;
@@ -4015,7 +4335,7 @@
       text = made.text;
       if (!text && made.files.length) text = "Here you go 👇";
       if (!text) return;
-      let parts = (bot.burstStyle && !opts.debate && !made.files.length) ? text.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 5) : [text];
+      let parts = (bot.burstStyle && !opts.debate && !opts.team && !made.files.length) ? text.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 5) : [text];
       if (!parts.length) parts = [text];
       for (let i = 0; i < parts.length; i++){
         if (i > 0){
@@ -4027,6 +4347,7 @@
           ts: Date.now(), replyTo: msgId, chainDepth,
         }, (huddle && i === parts.length - 1) ? { huddle } : {}, (made.files.length && i === parts.length - 1) ? { files: made.files } : {}, opts.idle ? { idle:true } : {}, opts.daily ? { daily: opts.daily } : {},
            opts.story ? { story: opts.story } : {},
+           (opts.team && i === parts.length - 1) ? { teamMeta: { rootId: opts.team.rootId, n: opts.team.n, total: opts.team.total } } : {},
            (opts.debate && i === parts.length - 1) ? { debateMeta: { rootId: opts.debate.rootId, n: opts.debate.n, topic: opts.debate.topic, bots: opts.debate.bots } } : {},
            (i === 0 && triggerMsg && !opts.debate && messages.length && messages[messages.length - 1].id !== msgId && triggerMsg.text)
              ? { quote: { id: msgId, name: triggerMsg.senderName || "", text: String(triggerMsg.text).slice(0, 140) } } : {}));
@@ -4168,6 +4489,7 @@
     const hc = hexOr(b.bubbleColor, null);
     $("#botColorOn").checked = !!hc; $("#botColorInput").value = (hc || "#7c5cff").toLowerCase();
     $("#botTagsInput").value = Array.isArray(b.tags) ? b.tags.join(", ") : "";
+    renderSkillChips(skillsOf(Object.assign({ id }, b)));
     $("#botRankInput").innerHTML = `<option value="">No rank</option>` + Object.entries(customRanks).map(([rid, r]) => `<option value="${escapeHtml(rid)}">${escapeHtml(r.name)}</option>`).join("");
     $("#botRankInput").value = customRanks[b.rank] ? b.rank : "";
     showSheetPane(pane || "who");
@@ -4206,6 +4528,7 @@
     if (!$("#botNameInput").disabled) $("#botNameInput").value = p.name;
     fillBotSheet(p);
     $("#botTagsInput").value = (p.tags || []).join(", ");
+    renderSkillChips(DEFAULT_SKILLS[p.id] || []);
   });
   $("#botModalClose").addEventListener("click", closeBotSheet);
   $("#botCancelBtn").addEventListener("click", closeBotSheet);
@@ -4234,6 +4557,7 @@
       avatar: cleanAvatar($("#botAvatarInput").value),
       bubbleColor: $("#botColorOn").checked ? hexOr($("#botColorInput").value, "") : "",
       tags: $("#botTagsInput").value.split(",").map((t) => cleanText(t, 20)).filter(Boolean).slice(0, 6),
+      skills: [...$("#botSkills").querySelectorAll("input:checked")].map((c) => c.value).filter((k) => SKILLS[k]).slice(0, 8),
       mood: $("#botMoodInput").value,
       provider: $("#botProviderInput").value,
       sleepOn: $("#botSleepOn").checked,
@@ -4256,7 +4580,7 @@
       try {
         if (cb.checked && was){
           const shared = { active:true };
-          for (const k of ["name", "role", "persona", "style", "job", "jobWork", "avatar", "bubbleColor", "tags", "colorVar", "level"]) if (full[k] !== undefined) shared[k] = full[k];
+          for (const k of ["name", "role", "persona", "style", "job", "jobWork", "avatar", "bubbleColor", "tags", "skills", "colorVar", "level"]) if (full[k] !== undefined) shared[k] = full[k];
           await store.doc(roomBase(rid) + "bots/" + id).update(shared);
         } else if (cb.checked) await store.doc(roomBase(rid) + "bots/" + id).set(Object.assign({}, full, { active:true }), { merge:true });
         else if (was) await store.doc(roomBase(rid) + "bots/" + id).update({ active:false });
@@ -4325,10 +4649,11 @@
   }
   $("#searchBtn").addEventListener("click", () => {
     const bar = $("#searchBar"); bar.hidden = !bar.hidden;
-    if (!bar.hidden) $("#searchInput").focus(); else { $("#searchInput").value = ""; }
+    if (!bar.hidden) $("#searchInput").focus(); else { $("#searchInput").value = ""; $("#searchResults").hidden = true; }
     applySearch();
   });
-  $("#searchInput").addEventListener("input", applySearch);
+  $("#searchInput").addEventListener("input", () => { applySearch(); if ($("#searchAll").checked) searchAllSoon(); });
+  $("#searchAll").addEventListener("change", () => { if ($("#searchAll").checked) searchAllSoon(); else { $("#searchResults").hidden = true; } applySearch(); });
   $("#searchInput").addEventListener("keydown", (e) => { if (e.key === "Escape"){ $("#searchBtn").click(); } });
 
   /* Question of the day: once a day, the first open tab after 9am lets one
@@ -4361,6 +4686,20 @@
   const GAME_SECONDS = 60;
 
   function subscribeExtras(){
+    if (!isDM()){
+      db.collection(roomPath("reminders")).onSnapshot((snap) => {
+        const next = {}; snap.forEach((d) => { next[d.id] = d.data() || {}; }); reminders = next; renderReminders();
+      }, () => {});
+      db.doc(roomPath("memory/likes_" + weekKey(0))).onSnapshot((d) => { likesThisWeek = d.exists ? (d.data() || {}) : {}; renderModalIfOpen(); }, () => {});
+      db.doc(roomPath("memory/likes_" + weekKey(-1))).onSnapshot((d) => { likesLastWeek = d.exists ? (d.data() || {}) : {}; renderBotRail(); renderMessages(); }, () => {});
+    }
+    if (!isDM()) db.doc(roomPath("memory/goal")).onSnapshot((d) => {
+      groupGoal = d.exists ? cleanText((d.data() || {}).text, 300) : ""; renderGoalBar();
+    }, () => {});
+    firebase.firestore().doc("memory/notes").onSnapshot((d) => {
+      crewNotes = d.exists ? String((d.data() || {}).text || "").slice(0, 1500) : ""; renderGoalBar();
+    }, () => {});
+    renderGoalBar();
     db.doc(roomPath("memory/relations")).onSnapshot((s) => {
       relations = (s.exists && s.data().pairs && typeof s.data().pairs === "object") ? s.data().pairs : null;
     }, () => {});
@@ -4500,45 +4839,65 @@
   }
 
   /* ---------------- tasks ---------------- */
+  const TASK_COLS = [["todo", "To do"], ["doing", "Doing"], ["done", "Done"]];
+  function taskStatus(t){ return ["todo", "doing", "done"].includes(t.status) ? t.status : (t.done ? "done" : "todo"); }
   function taskBlock(){
-    const open = Object.values(tasks).filter((t) => !t.done).slice(0, 15);
+    const open = Object.values(tasks).filter((t) => taskStatus(t) !== "done").slice(0, 15);
     const lines = [];
-    if (open.length) lines.push("OPEN TASKS IN THIS CHAT:\n" + open.map((t) => `- ${t.text}${t.who ? " (" + t.who + ")" : ""}`).join("\n"));
-    if (roomVibe === "work") lines.push('If someone commits to doing something, or asks you to track something, you may add it to the task board by putting it on its own line as: TASK: <what> @<who>');
+    if (open.length) lines.push("THIS GROUP'S WORK BOARD:\n" + open.map((t) => `- [${taskStatus(t) === "doing" ? "doing" : "to do"}] ${t.text}${t.who ? " (" + t.who + ")" : ""}`).join("\n"));
+    if (roomVibe === "work" || open.length){
+      lines.push("To add a card to the work board, put it on its own line as: TASK: <what> @<who>. When you finish a card, add a line: TASK DONE: <the card's text>.");
+    }
     return lines.join("\n");
   }
-  async function addTaskFromText(raw, by){
+  async function addTaskFromText(raw, by, extra){
     let text = cleanText(raw, 200);
     if (!text){ toast("Write the task after /task, like: /task finish the logo @Nitay"); return; }
     let who = "";
     const at = text.match(/@([\p{L}\p{N}_ ]{1,24})$/u);
     if (at){ who = cleanName(at[1]); text = text.slice(0, at.index).trim(); }
     try {
-      await db.collection(roomPath("tasks")).add({ text, who, done:false, by: by || identity.name, byKey: myNameKey, ts: Date.now() });
-      if (!by) toast("Added to Tasks.");
+      await db.collection(roomPath("tasks")).add(Object.assign({ text, who, status:"todo", done:false, by: by || identity.name, byKey: myNameKey, ts: Date.now() }, extra || {}));
+      if (!by) toast("Added to the work board.");
     } catch (e) { if (!by) toast("Couldn't add the task."); }
+  }
+  function moveTask(id, status){
+    return db.doc(roomPath("tasks/" + id)).update({ status, done: status === "done", doneBy: identity.name }).catch(() => toast("Couldn't move that card."));
+  }
+  function markTaskDoneByText(raw){
+    const q = cleanText(raw, 200).toLowerCase(); if (!q) return;
+    const hit = Object.entries(tasks).find(([, t]) => taskStatus(t) !== "done" && (String(t.text).toLowerCase() === q || String(t.text).toLowerCase().includes(q) || q.includes(String(t.text).toLowerCase())));
+    if (hit) moveTask(hit[0], "done");
   }
   function renderTasks(){
     const box = $("#taskList");
     if (!box) return;
     box.innerHTML = "";
-    const list = Object.entries(tasks).sort((a, b) => (a[1].done - b[1].done) || ((a[1].ts || 0) - (b[1].ts || 0)));
-    if (!list.length){ box.innerHTML = `<div class="hint">No tasks yet.</div>`; }
-    for (const [id, t] of list){
-      const row = document.createElement("div");
-      row.className = "task-row" + (t.done ? " done" : "");
-      const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!t.done;
-      cb.addEventListener("change", () => db.doc(roomPath("tasks/" + id)).update({ done: cb.checked, doneBy: identity.name }).catch(() => toast("Couldn't update that task.")));
-      const g = document.createElement("div"); g.className = "grow"; g.textContent = t.text;
-      const sm = document.createElement("small"); sm.textContent = [t.who ? "for " + t.who : "", t.by ? "added by " + t.by : ""].filter(Boolean).join(" · ");
-      g.appendChild(sm);
-      const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = "Delete task";
-      x.addEventListener("click", () => db.doc(roomPath("tasks/" + id)).delete().catch(() => toast("Only whoever added it (or an admin) can delete it.")));
-      row.appendChild(cb); row.appendChild(g); row.appendChild(x);
-      box.appendChild(row);
-    }
-    const open = Object.values(tasks).filter((t) => !t.done).length;
-    $("#tasksBtn").title = open ? `Tasks (${open} open)` : "Tasks";
+    const list = Object.entries(tasks).sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
+    TASK_COLS.forEach(([key, label], ci) => {
+      const col = document.createElement("div"); col.className = "board-col " + key;
+      const items = list.filter(([, t]) => taskStatus(t) === key);
+      const h = document.createElement("h4"); h.textContent = label;
+      const n = document.createElement("span"); n.textContent = String(items.length); h.appendChild(n); col.appendChild(h);
+      if (!items.length){ const e = document.createElement("div"); e.className = "board-empty"; e.textContent = key === "todo" ? "Nothing waiting." : key === "doing" ? "Nobody on it." : "Nothing done yet."; col.appendChild(e); }
+      for (const [id, t] of items){
+        const card = document.createElement("div"); card.className = "board-card";
+        const tx = document.createElement("div"); tx.className = "t"; tx.textContent = t.text; tx.dir = "auto";
+        const sm = document.createElement("small"); sm.textContent = [t.who ? "for " + t.who : "", t.by ? "added by " + t.by : ""].filter(Boolean).join(" · ");
+        const btns = document.createElement("div"); btns.className = "card-btns";
+        if (ci > 0){ const back = document.createElement("button"); back.type = "button"; back.textContent = "← " + TASK_COLS[ci - 1][1]; back.addEventListener("click", () => moveTask(id, TASK_COLS[ci - 1][0])); btns.appendChild(back); }
+        if (ci < 2){ const fwd = document.createElement("button"); fwd.type = "button"; fwd.textContent = TASK_COLS[ci + 1][1] + " →"; fwd.addEventListener("click", () => moveTask(id, TASK_COLS[ci + 1][0])); btns.appendChild(fwd); }
+        const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.title = "Delete card"; x.setAttribute("aria-label", "Delete card");
+        x.addEventListener("click", () => db.doc(roomPath("tasks/" + id)).delete().catch(() => toast("Only whoever added it (or an admin) can delete it.")));
+        btns.appendChild(x);
+        card.appendChild(tx); if (sm.textContent) card.appendChild(sm); card.appendChild(btns);
+        col.appendChild(card);
+      }
+      box.appendChild(col);
+    });
+    renderReminders();
+    const open = Object.values(tasks).filter((t) => taskStatus(t) !== "done").length;
+    $("#tasksBtn").title = open ? `Work board (${open} open)` : "Work board";
   }
   $("#tasksBtn").addEventListener("click", () => {
     const sel = $("#taskWho");
@@ -4574,6 +4933,20 @@
       if (activeGame) return { error: "A trivia question is already running. Answer it first!" };
       return { cmd: "trivia", topic: cleanText(mm[1], 60) };
     }
+    mm = text.match(/^\/vote\s+(.+)$/is);
+    if (mm){
+      if (!hasPerm("talkToBots")) return { error: "Your rank can't call the bots." };
+      const q = cleanText(mm[1], 200);
+      if (!q) return { error: "Ask a yes/no question: /vote should we add a dark mode?" };
+      return { cmd: "vote", vote: { q } };
+    }
+    mm = text.match(/^(?:\/team|@team)\s+(.+)$/is);
+    if (mm){
+      if (!hasPerm("talkToBots")) return { error: "Your rank can't call the bots." };
+      const ask = cleanText(mm[1], 600);
+      if (!ask) return { error: "Say what the team should do: /team build a page for the league" };
+      return { cmd: "team", team: { ask } };
+    }
     mm = text.match(/^\/debate\s+(.+)$/is);
     if (mm){
       if (!hasPerm("talkToBots")) return { error: "Your rank can't call the bots." };
@@ -4593,6 +4966,9 @@
   // one tab acts. Returns true when the message shouldn't wake bots normally.
   function handleSpecial(id, m){
     if (m.cmd === "trivia"){ startTrivia(id, m); return true; }
+    if (m.cmd === "team" && m.team){ startTeamJob(id, m); return true; }
+    if (m.cmd === "vote" && m.vote){ startVote(id, m); return true; }
+    if (m.cmd === "remind") return true;
     if (m.cmd === "debate" && m.debate){
       const [a, b] = m.debate.bots || [];
       const A = bots[a], B = bots[b];
@@ -4835,6 +5211,7 @@
     cardLine(roomVibe === "work" ? "Their job (normal)" : "Their job", b.job || "");
     cardLine("In work mode", b.jobWork || "");
     cardLine("Mood today", moodOf(bot) ? MOOD_TEXT[moodOf(bot)] : "");
+    cardLine("Skills", skillsOf(Object.assign({ id }, b)).map((k) => (SKILLS[k] || {}).label || k).join(", "));
     cardLine("Tags", Array.isArray(b.tags) ? b.tags.join(", ") : "");
     cardLine("Brain", { quick:"Quick", default:"Balanced", complex:"Smartest" }[b.tier || "quick"] + (b.provider && b.provider !== "auto" ? " · " + (b.provider === "claude" ? "Claude" : "Groq") : ""));
     if (!isDM() && !b.doubleOf) cardButton("Message privately", () => openDM(id));
@@ -4843,6 +5220,861 @@
   }
 
   /* ---------------- phone drawer ---------------- */
+  /* ---- side panel: fold sections with an arrow, chats list, new group ---- */
+  const FOLD_KEY = "crewchannel_fold_";
+  function setupFolds(){
+    document.querySelectorAll("#rail .rail-group[data-fold]").forEach((g) => {
+      if (g.querySelector(".fold-head")) return;
+      const key = g.dataset.fold;
+      const h2 = g.querySelector(":scope > h2");
+      if (!h2) return;
+      const head = document.createElement("button");
+      head.type = "button"; head.className = "fold-head";
+      head.innerHTML = `<svg class="fold-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+      g.insertBefore(head, h2);
+      head.appendChild(h2);
+      if (key === "chats"){ const c = document.createElement("span"); c.className = "fold-count"; c.id = "chatsCount"; head.appendChild(c); }
+      const body = document.createElement("div");
+      body.className = "fold-body";
+      while (head.nextSibling) body.appendChild(head.nextSibling);
+      g.appendChild(body);
+      let folded = false;
+      try { folded = localStorage.getItem(FOLD_KEY + key) === "1"; } catch (e) {}
+      g.classList.toggle("folded", folded);
+      head.setAttribute("aria-expanded", String(!folded));
+      head.addEventListener("click", () => {
+        const now = !g.classList.contains("folded");
+        g.classList.toggle("folded", now);
+        head.setAttribute("aria-expanded", String(!now));
+        try { localStorage.setItem(FOLD_KEY + key, now ? "1" : "0"); } catch (e) {}
+      });
+    });
+  }
+  setupFolds();
+
+  let railNewVibe = "hangout";
+  function canCreateChats(){ return !!myNameKey && (myNameKey === globalOwnerKey || hasPerm("createChats")); }
+  const GRP_OPEN_KEY = "crewchannel_grp_open";
+  let grpOpen = new Set();
+  try { grpOpen = new Set(JSON.parse(localStorage.getItem(GRP_OPEN_KEY) || "[]")); } catch (e) {}
+  const grpPeek = {};          // groupId -> { bots, members, unsubs } for groups you're not in right now
+  let grpPicker = null;        // { id, kind:"bot"|"person" } — which add-form is open
+  function hereId(){ return isDM() ? null : (ROOM_ID || "default"); }
+  function isSiteOwner(){ return !!myNameKey && myNameKey === globalOwnerKey; }
+  function canEditGroupBots(id){ return !!db && (isSiteOwner() || (id === hereId() && hasPerm("manageBots"))); }
+  function canEditGroupAccess(id){ return !!db && id !== "default" && canCreateChats(); }
+  function peekGroup(id){
+    if (id === hereId()) return { bots, members };
+    if (!db) return { bots:{}, members:{} };
+    if (!grpPeek[id]){
+      const p = grpPeek[id] = { bots:{}, members:{}, unsubs:[] };
+      const base = roomBase(id);
+      const sub = (coll) => db.collection(base + coll).onSnapshot((snap) => {
+        const n = {}; snap.forEach((d) => { n[d.id] = d.data() || {}; }); p[coll] = n; renderRailChats();
+      }, () => {});
+      p.unsubs.push(sub("bots"), sub("members"));
+    }
+    return grpPeek[id];
+  }
+  function unpeekGroup(id){
+    const p = grpPeek[id]; if (!p) return;
+    p.unsubs.forEach((u) => { try { u(); } catch (e) {} }); delete grpPeek[id];
+  }
+  function saveGrpOpen(){ try { localStorage.setItem(GRP_OPEN_KEY, JSON.stringify([...grpOpen].slice(0, 30))); } catch (e) {} }
+  function miniAvatar(name, colorVar, isBot){
+    const av = document.createElement("span"); av.className = "avatar" + (isBot ? " bot" : "");
+    av.style.background = `var(${cv(colorVar)})`; av.textContent = initials(String(name || "?").replace(/\s*\(you\)$/, "")); return av;
+  }
+  function grpRow(name, colorVar, isBot, onRemove, removeLabel){
+    const row = document.createElement("div"); row.className = "grp-member";
+    row.appendChild(miniAvatar(name, colorVar, isBot));
+    const n = document.createElement("span"); n.className = "nm"; n.textContent = name; row.appendChild(n);
+    if (onRemove){
+      const x = document.createElement("button"); x.type = "button"; x.className = "grp-x"; x.textContent = "×";
+      x.title = removeLabel; x.setAttribute("aria-label", removeLabel); x.addEventListener("click", onRemove); row.appendChild(x);
+    }
+    return row;
+  }
+  function botCandidatesFor(groupBots){
+    const have = new Set(Object.entries(groupBots).filter(([, b]) => b && b.active !== false).map(([id]) => id));
+    const out = []; const seen = new Set();
+    for (const b of allBots()){ if (!have.has(b.id) && !seen.has(b.id)){ seen.add(b.id); out.push({ id: b.id, name: b.name, from: "here" }); } }
+    for (const p of CREW_PRESETS){ if (!have.has(p.id) && !seen.has(p.id)){ seen.add(p.id); out.push({ id: p.id, name: p.name, from: "preset" }); } }
+    return out;
+  }
+  async function addBotsToGroup(id, ids){
+    const base = roomBase(id);
+    let i = Object.keys(peekGroup(id).bots || {}).length;
+    for (const botId of ids){
+      let data = null;
+      if (bots[botId]) data = Object.assign({}, bots[botId]);
+      else { const p = presetBot(botId, i++); if (p){ data = Object.assign({}, p); delete data.id; } }
+      if (!data) continue;
+      Object.assign(data, { active: true, createdAt: data.createdAt || Date.now() });
+      if (data.allowed === undefined) data.allowed = false;
+      if (data.speaksLeft === undefined) data.speaksLeft = 0;
+      await db.doc(base + "bots/" + botId).set(data);
+    }
+  }
+  async function setGroupAccess(id, patch){
+    try { await firebase.firestore().doc("chatList/" + id).set(patch, { merge: true }); }
+    catch (e) { toast("Couldn't change who can open it. Only the owner, or ranks allowed to create chats, can."); }
+  }
+  function renderRailChats(){
+    const box = $("#railChatList");
+    if (!box) return;
+    box.innerHTML = "";
+    const here = hereId();
+    const rooms = allRooms();
+    for (const id of Object.keys(grpPeek)) if (!grpOpen.has(id) || id === here) unpeekGroup(id);
+    for (const r of rooms){
+      const open = grpOpen.has(r.id);
+      const wrap = document.createElement("div"); wrap.className = "grp" + (open ? " open" : "");
+      const row = document.createElement("div"); row.className = "grp-row";
+      const arrow = document.createElement("button"); arrow.type = "button"; arrow.className = "grp-arrow";
+      arrow.setAttribute("aria-expanded", String(open)); arrow.setAttribute("aria-label", (open ? "Hide" : "Show") + " who's in " + r.label);
+      arrow.innerHTML = `<svg class="fold-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>`;
+      arrow.addEventListener("click", () => {
+        if (grpOpen.has(r.id)) grpOpen.delete(r.id); else grpOpen.add(r.id);
+        if (grpPicker && grpPicker.id === r.id) grpPicker = null;
+        saveGrpOpen(); renderRailChats();
+      });
+      const b = document.createElement("button"); b.type = "button";
+      b.className = "chat-item" + (r.id === here ? " here" : "");
+      const icon = document.createElement("span"); icon.className = "chat-icon " + (r.vibe || "hangout");
+      const num = /^chat\s*(\d{1,2})$/i.exec(String(r.label || "").trim());
+      icon.textContent = num ? num[1] : (String(r.label || "#").trim()[0] || "#").toUpperCase();
+      const text = document.createElement("span"); text.className = "chat-text";
+      const name = document.createElement("b"); name.textContent = r.label;
+      const sub = document.createElement("small"); sub.textContent = r.sub || VIBE_LABEL[r.vibe] || "";
+      text.appendChild(name); text.appendChild(sub);
+      b.appendChild(icon); b.appendChild(text);
+      const unread = r.id !== here ? (unreadByRoom[r.id] || 0) : 0;
+      if (unread){ const u = document.createElement("span"); u.className = "grp-unread"; u.textContent = unread > 99 ? "99+" : String(unread); u.setAttribute("aria-label", unread + " new"); b.appendChild(u); }
+      if (r.private){ const l = document.createElement("span"); l.className = "grp-lock"; l.textContent = "private"; l.title = "Only people added can open it"; b.appendChild(l); }
+      if (r.id === here){
+        const t = document.createElement("span"); t.className = "chat-here-tag"; t.textContent = "you're here"; b.appendChild(t);
+        b.setAttribute("aria-current", "true");
+      } else b.addEventListener("click", () => { closeDrawer(); goToRoom(r.id); });
+      row.appendChild(arrow); row.appendChild(b); wrap.appendChild(row);
+      if (open) wrap.appendChild(buildGroupBody(r));
+      box.appendChild(wrap);
+    }
+    const count = $("#chatsCount"); if (count) count.textContent = String(rooms.length);
+    syncUnreadSubs();
+    renderMenuDot();
+    const can = canCreateChats();
+    $("#railNewChatBtn").hidden = !can || !$("#railNewChatForm").hidden;
+    if (!can) $("#railNewChatForm").hidden = true;
+  }
+  function buildGroupBody(r){
+    const body = document.createElement("div"); body.className = "grp-body";
+    const peek = peekGroup(r.id);
+    // ---- bots ----
+    const gb = Object.entries(peek.bots || {}).filter(([, x]) => x && x.active !== false);
+    const lb = document.createElement("div"); lb.className = "mini-label"; lb.textContent = `Bots (${gb.length})`; body.appendChild(lb);
+    const editBots = canEditGroupBots(r.id);
+    if (!gb.length){ const e = document.createElement("div"); e.className = "grp-empty"; e.textContent = r.id === hereId() || grpPeek[r.id] ? "No bots yet." : "Loading…"; body.appendChild(e); }
+    for (const [bid, bot] of gb){
+      body.appendChild(grpRow(bot.name || bid, bot.colorVar, true, editBots ? async () => {
+        try { await db.doc(roomBase(r.id) + "bots/" + bid).update({ active: false }); toast(`${bot.name} left ${r.label}.`); }
+        catch (e) { toast("Couldn't take the bot out."); }
+      } : null, `Take ${bot.name} out of ${r.label}`));
+    }
+    if (editBots){
+      if (grpPicker && grpPicker.id === r.id && grpPicker.kind === "bot"){
+        const pick = document.createElement("div"); pick.className = "grp-pick";
+        const chips = document.createElement("div"); chips.className = "picks";
+        const chosen = new Set();
+        const cands = botCandidatesFor(peek.bots || {});
+        for (const c of cands){
+          const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox";
+          cb.addEventListener("change", () => { if (cb.checked) chosen.add(c.id); else chosen.delete(c.id); });
+          lab.appendChild(cb); lab.appendChild(document.createTextNode(c.name)); chips.appendChild(lab);
+        }
+        if (!cands.length) chips.innerHTML = `<span class="grp-empty">Every bot is already in it.</span>`;
+        const acts = document.createElement("div"); acts.className = "form-actions";
+        const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+        cancel.addEventListener("click", () => { grpPicker = null; renderRailChats(); });
+        const ok = document.createElement("button"); ok.type = "button"; ok.className = "primary"; ok.textContent = "Add";
+        ok.addEventListener("click", async () => {
+          if (!chosen.size){ toast("Tick at least one bot."); return; }
+          try { await addBotsToGroup(r.id, [...chosen]); toast(`Added to ${r.label}.`); grpPicker = null; renderRailChats(); }
+          catch (e) { toast("Couldn't add the bot. Open the group once first, or ask the owner."); }
+        });
+        acts.appendChild(cancel); acts.appendChild(ok);
+        pick.appendChild(chips); pick.appendChild(acts); body.appendChild(pick);
+      } else {
+        const add = document.createElement("button"); add.type = "button"; add.className = "grp-add"; add.textContent = "+ Add bot";
+        add.addEventListener("click", () => { grpPicker = { id: r.id, kind: "bot" }; renderRailChats(); });
+        body.appendChild(add);
+      }
+    }
+    // ---- people ----
+    const lp = document.createElement("div"); lp.className = "mini-label"; lp.textContent = "People"; body.appendChild(lp);
+    const editAccess = canEditGroupAccess(r.id);
+    if (editAccess){
+      const seg = document.createElement("div"); seg.className = "grp-seg";
+      const all = document.createElement("button"); all.type = "button"; all.textContent = "Everyone"; all.className = r.private ? "" : "on";
+      const only = document.createElement("button"); only.type = "button"; only.textContent = "Only people I add"; only.className = r.private ? "on" : "";
+      all.addEventListener("click", () => { if (r.private) setGroupAccess(r.id, { private: false }); });
+      only.addEventListener("click", () => {
+        if (!r.private){
+          const access = new Set(r.access); if (myNameKey) access.add(myNameKey);
+          for (const k of Object.keys(peek.members || {})) access.add(k);
+          setGroupAccess(r.id, { private: true, access: [...access].slice(0, 60) });
+        }
+      });
+      seg.appendChild(all); seg.appendChild(only); body.appendChild(seg);
+    }
+    if (r.private){
+      const keys = r.access.length ? r.access : [];
+      const viaLink = editAccess ? joinsFor(r.id).filter((k) => !keys.includes(k)) : [];
+      if (!keys.length && !viaLink.length){ const e = document.createElement("div"); e.className = "grp-empty"; e.textContent = "Nobody added yet."; body.appendChild(e); }
+      for (const k of viaLink){
+        const m = (peek.members || {})[k] || members[k] || {};
+        body.appendChild(grpRow((m.name || k) + " · by link", m.colorVar || "--muted", false, () =>
+          firebase.firestore().doc("joins/" + r.id + "_" + k).delete().then(() => toast("Removed.")).catch(() => toast("Couldn't remove them.")),
+          `Take ${m.name || k} out of ${r.label}`));
+      }
+      for (const k of keys){
+        const m = (peek.members || {})[k] || members[k] || {};
+        const nm = k === myNameKey ? identity.name + " (you)" : (m.name || k);
+        body.appendChild(grpRow(nm, m.colorVar || "--muted", false, (editAccess && k !== myNameKey) ? () =>
+          setGroupAccess(r.id, { access: r.access.filter((x) => x !== k) }) : null, `Take ${nm} out of ${r.label}`));
+      }
+      if (editAccess){
+        if (grpPicker && grpPicker.id === r.id && grpPicker.kind === "person"){
+          const pick = document.createElement("div"); pick.className = "grp-pick";
+          const known = new Set(); for (const k of Object.keys(members)) if (!r.access.includes(k)) known.add(k);
+          const chosen = new Set();
+          if (known.size){
+            const chips = document.createElement("div"); chips.className = "picks";
+            for (const k of known){
+              const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox";
+              cb.addEventListener("change", () => { if (cb.checked) chosen.add(k); else chosen.delete(k); });
+              lab.appendChild(cb); lab.appendChild(document.createTextNode((members[k] && members[k].name) || k)); chips.appendChild(lab);
+            }
+            pick.appendChild(chips);
+          }
+          const nameIn = document.createElement("input"); nameIn.type = "text"; nameIn.maxLength = 24;
+          nameIn.placeholder = "Or type their name"; nameIn.setAttribute("aria-label", "Name of the person to add");
+          pick.appendChild(nameIn);
+          const acts = document.createElement("div"); acts.className = "form-actions";
+          const cancel = document.createElement("button"); cancel.type = "button"; cancel.textContent = "Cancel";
+          cancel.addEventListener("click", () => { grpPicker = null; renderRailChats(); });
+          const ok = document.createElement("button"); ok.type = "button"; ok.className = "primary"; ok.textContent = "Add";
+          ok.addEventListener("click", async () => {
+            const typed = cleanName(nameIn.value); if (typed) chosen.add(nameKeyFor(typed));
+            if (!chosen.size){ toast("Pick someone or type a name."); return; }
+            grpPicker = null;
+            await setGroupAccess(r.id, { access: [...new Set(r.access.concat([...chosen]))].slice(0, 60) });
+            toast(`They can open ${r.label} now.`);
+          });
+          nameIn.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); ok.click(); } });
+          acts.appendChild(cancel); acts.appendChild(ok); pick.appendChild(acts); body.appendChild(pick);
+        } else {
+          const add = document.createElement("button"); add.type = "button"; add.className = "grp-add"; add.textContent = "+ Add person";
+          add.addEventListener("click", () => { grpPicker = { id: r.id, kind: "person" }; renderRailChats(); });
+          body.appendChild(add);
+          const inv = document.createElement("button"); inv.type = "button"; inv.className = "grp-add"; inv.textContent = "Copy invite link";
+          inv.addEventListener("click", () => copyInviteLink(r.id, r.label));
+          body.appendChild(inv);
+        }
+      }
+    } else {
+      const joined = Object.entries(peek.members || {});
+      const e = document.createElement("div"); e.className = "grp-empty";
+      e.textContent = r.id === "default" ? "Everyone can open this group." : "Everyone can open it." + (joined.length ? " Been in it:" : "");
+      body.appendChild(e);
+      for (const [k, m] of joined.slice(0, 20)) body.appendChild(grpRow(k === myNameKey ? identity.name + " (you)" : (m.name || k), m.colorVar || "--muted", false, null, ""));
+    }
+    return body;
+  }
+  function renderRailNewChatBots(){
+    if (!newChatPicks) newChatPicks = new Set(allBots().map((b) => b.id));
+    const box = $("#railNewChatBots");
+    box.innerHTML = "";
+    for (const b of allBots()){
+      const lab = document.createElement("label");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.checked = newChatPicks.has(b.id);
+      cb.addEventListener("change", () => { if (cb.checked) newChatPicks.add(b.id); else newChatPicks.delete(b.id); });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(b.name));
+      box.appendChild(lab);
+    }
+    if (!box.children.length) box.innerHTML = `<span class="mini-label">No bots in this chat yet.</span>`;
+  }
+  $("#railNewChatBtn").addEventListener("click", () => {
+    $("#railNewChatForm").hidden = false; $("#railNewChatBtn").hidden = true;
+    renderRailNewChatBots();
+    $("#railNewChatName").focus();
+  });
+  $("#railNewChatCancel").addEventListener("click", () => {
+    $("#railNewChatForm").hidden = true; $("#railNewChatName").value = "";
+    renderRailChats();
+  });
+  $("#railNewChatType").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-vibe]"); if (!btn) return;
+    railNewVibe = btn.dataset.vibe;
+    $("#railNewChatType").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === btn));
+  });
+  $("#railNewChatName").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); $("#railNewChatCreate").click(); } });
+  $("#railNewChatCreate").addEventListener("click", () => {
+    const label = cleanText($("#railNewChatName").value, 30);
+    if (!label){ toast("Give the new group a name."); $("#railNewChatName").focus(); return; }
+    // Same path as Settings → All chats, so permissions and seeding stay identical.
+    $("#newChatName").value = label;
+    $("#newChatVibe").value = railNewVibe;
+    $("#newChatBtn").click();
+  });
+
+  /* ---- goal & crew notes ---- */
+  function renderGoalBar(){
+    const bar = $("#goalBar"); if (!bar) return;
+    if (isDM() || !db){ bar.hidden = true; return; }
+    bar.hidden = false; bar.innerHTML = "";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "goal-btn" + (groupGoal ? "" : " empty");
+    if (groupGoal){ const l = document.createElement("span"); l.className = "goal-label"; l.textContent = "Goal"; btn.appendChild(l); }
+    const t = document.createElement("span"); t.className = "goal-text";
+    t.textContent = groupGoal || "+ Set a goal for this group, and notes every bot reads";
+    btn.appendChild(t);
+    if (crewNotes){ const n = document.createElement("span"); n.className = "goal-notes"; n.textContent = "crew notes ✓"; btn.appendChild(n); }
+    btn.addEventListener("click", openGoalModal);
+    bar.appendChild(btn);
+  }
+  function openGoalModal(){
+    const can = hasPerm("sendMessages");
+    $("#goalInput").value = groupGoal; $("#notesInput").value = crewNotes;
+    $("#goalInput").disabled = !can; $("#notesInput").disabled = !can; $("#goalSave").hidden = !can;
+    $("#goalModal").classList.add("show");
+    if (can) $("#goalInput").focus();
+  }
+  function closeGoalModal(){ $("#goalModal").classList.remove("show"); }
+  ["#goalClose", "#goalCancel"].forEach((sel) => $(sel).addEventListener("click", closeGoalModal));
+  $("#goalModal").addEventListener("click", (e) => { if (e.target.id === "goalModal") closeGoalModal(); });
+  $("#goalSave").addEventListener("click", async () => {
+    const goal = cleanText($("#goalInput").value, 300);
+    const notes = String($("#notesInput").value || "").replace(/[<>]/g, "").trim().slice(0, 1500);
+    try {
+      if (goal !== groupGoal) await db.doc(roomPath("memory/goal")).set({ text: goal, by: identity.name, at: Date.now() });
+      if (notes !== crewNotes) await firebase.firestore().doc("memory/notes").set({ text: notes, by: identity.name, at: Date.now() });
+      closeGoalModal(); toast("Saved. The bots will keep it in mind.");
+    } catch (e) { toast("Couldn't save. Crew notes need you to be in Chat 1 too."); }
+  });
+
+  /* ---- team jobs: one bot plans, each bot does a step, the last one delivers ---- */
+  const TEAM_MAX_STEPS = 4;
+  function teamCrew(){ return allBots().filter((b) => b.level !== "small" && !b.doubleOf && modeOf(b) !== "mute"); }
+  function parseJsonLoose(t){
+    const s = String(t || ""); const a = s.indexOf("{"), z = s.lastIndexOf("}");
+    if (a < 0 || z <= a) return null;
+    try { return JSON.parse(s.slice(a, z + 1)); } catch (e) { return null; }
+  }
+  const jobOf = (b) => ((roomVibe === "work" && b.jobWork) || b.job || b.role || "");
+  async function startTeamJob(rootId, m){
+    if (!db || !sample) return;
+    if ((m.ts || 0) < Date.now() - 10 * 60000) return; // an old request, already handled
+    const claim = await acquireClaim(db.doc(roomPath("claims/team_" + rootId)), { holder: HOLDER, ttlMs: 20 * 60000 }).catch(() => ({ acquired:false }));
+    if (!claim.acquired) return;
+    const crew = teamCrew();
+    if (!crew.length){ toast("There are no bots in this group to do the job."); return; }
+    const ask = String(m.team.ask || "").slice(0, 600);
+    const lead = crew.find((b) => /plan|lead|decid|manag|project|organi|מנהל|מתכנן/i.test(jobOf(b))) || crew[0];
+    const roster = crew.map((b) => `- ${b.name}: ${jobOf(b) || "helps out"}${skillsOf(b).length ? " (skills: " + skillsOf(b).map((k) => (SKILLS[k] || {}).label || k).join(", ") + ")" : ""}`).join("\n");
+    const planPrompt = [
+      `You are ${lead.name}, leading a small team of bots in a group chat called "${roomName || ROOM_TITLE}".`,
+      groupGoal ? `THE GROUP'S GOAL: ${groupGoal}` : "",
+      crewNotes ? `CREW NOTES: ${crewNotes.slice(0, 800)}` : "",
+      `${m.senderName} asked the team: "${ask}"`,
+      "The team:", roster,
+      `Split the job into 2 to ${TEAM_MAX_STEPS} steps, each given to the bot whose skills fit it best, in order. Each step builds on the one before. The LAST step delivers the finished result: if it's something to make (a page, document, code or logo), the last step makes the complete file.`,
+      `Write in the language of the request. Reply with JSON only, no other text: {"intro":"one short line to the team, in your voice","steps":[{"bot":"Name","task":"what they do, one sentence"}]}`,
+    ].filter(Boolean).join("\n");
+    let plan = null;
+    try { botTypingOn(lead, 20000); const res = await sample(planPrompt, { modelTier: "complex", maxTokens: 700, provider: lead.provider }); plan = parseJsonLoose(res.text); }
+    catch (e) { /* fall back to one bot doing it all */ }
+    finally { botTypingOff(lead); }
+    let steps = (plan && Array.isArray(plan.steps) ? plan.steps : []).map((st) => ({
+      bot: crew.find((b) => b.name.toLowerCase() === String((st && st.bot) || "").trim().toLowerCase()),
+      task: cleanText(st && st.task, 240),
+    })).filter((st) => st.bot && st.task).slice(0, TEAM_MAX_STEPS).map((st) => ({ bot: bestBotForTask(st.task, crew, st.bot), task: st.task }));
+    if (!steps.length){
+      const maker = bestBotForTask(ask, crew, null) || crew.find((b) => /code|build|develop|design|קוד|מעצב/i.test(jobOf(b))) || lead;
+      steps = [{ bot: maker, task: "Do the whole job and deliver the finished result." }];
+    }
+    const intro = cleanText(plan && plan.intro, 200) || "On it. Here's the plan:";
+    const planText = intro + "\n" + steps.map((st, i) => `${i + 1}. ${st.bot.name}: ${st.task}`).join("\n");
+    await db.collection(roomPath("messages")).add({
+      text: planText, senderName: lead.name, senderType: "bot", botId: lead.id, colorVar: lead.colorVar,
+      ts: Date.now(), replyTo: rootId, chainDepth: 1, teamMeta: { rootId, n: 0, total: steps.length },
+    });
+    const done = [];
+    const cardId = (i) => "team_" + rootId + "_" + (i + 1);
+    for (let i = 0; i < steps.length; i++){
+      db.doc(roomPath("tasks/" + cardId(i))).set({ text: cleanText(steps[i].task, 200), who: steps[i].bot.name, status:"todo", done:false,
+        by: lead.name, byKey: myNameKey, ts: Date.now() + i, team: rootId }).catch(() => {});
+    }
+    for (let i = 0; i < steps.length; i++){
+      const st = steps[i];
+      const pid = "team_" + rootId + "_" + (i + 1);
+      moveTaskQuiet(cardId(i), "doing");
+      await maybeTriggerBot(pid, st.bot, { team: { rootId, ask, asker: m.senderName, n: i + 1, total: steps.length, task: st.task, plan: planText, prev: done.slice() } });
+      let out = null;
+      for (let t = 0; t < 20 && !out; t++){ out = messages.find((x) => x.replyTo === pid); if (!out) await sleep(500); }
+      moveTaskQuiet(cardId(i), out ? "done" : "todo");
+      if (out) done.push({ name: st.bot.name, text: String(out.text || "").slice(0, 1500),
+        files: (out.files || []).map((f) => ({ name: f.name, content: String(f.content || "").slice(0, 7000) })) });
+    }
+  }
+
+  /* ---- unread messages in the other groups ---- */
+  const SEEN_KEY = "crewchannel_seen_";
+  const unreadByRoom = {}, unreadSubs = {};
+  function seenAt(id){ try { return Number(localStorage.getItem(SEEN_KEY + id)) || 0; } catch (e) { return 0; } }
+  function markSeen(id, ts){ if (!id) return; try { localStorage.setItem(SEEN_KEY + id, String(ts || Date.now())); } catch (e) {} }
+  function syncUnreadSubs(){
+    if (!db || !myNameKey) return;
+    const here = hereId();
+    const want = new Set(allRooms().map((r) => r.id).filter((id) => id !== here));
+    for (const id of Object.keys(unreadSubs)){
+      if (want.has(id)) continue;
+      try { unreadSubs[id](); } catch (e) {}
+      delete unreadSubs[id]; delete unreadByRoom[id];
+    }
+    for (const id of want){
+      if (unreadSubs[id]) continue;
+      let since = seenAt(id);
+      if (!since){ since = Date.now(); markSeen(id, since); }
+      unreadSubs[id] = db.collection(roomBase(id) + "messages").where("ts", ">", since).limit(100).onSnapshot((snap) => {
+        let n = 0; snap.forEach((d) => { const x = d.data() || {}; if ((x.senderKey || "") !== myNameKey) n++; });
+        if (unreadByRoom[id] === n) return;
+        unreadByRoom[id] = n; renderRailChats();
+      }, () => {});
+    }
+  }
+  function renderMenuDot(){
+    const btn = $("#menuBtn"); if (!btn) return;
+    let dot = btn.querySelector(".menu-dot");
+    if (!dot){ dot = document.createElement("span"); dot.className = "menu-dot"; dot.hidden = true; btn.appendChild(dot); }
+    const total = Object.values(unreadByRoom).reduce((a, n) => a + (n || 0), 0);
+    dot.hidden = !total; dot.textContent = total > 99 ? "99+" : String(total);
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && db && !isDM() && ROOM_ID) markSeen(hereId(), Date.now()); });
+
+  /* ---- invite links for private groups ---- */
+  const INVITES_KEY = "crewchannel_invites", JOINED_KEY = "crewchannel_joined";
+  function joinedRoomsLS(){ try { const v = JSON.parse(localStorage.getItem(JOINED_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function rememberJoined(id, on){
+    const set = new Set(joinedRoomsLS()); if (on === false) set.delete(id); else set.add(id);
+    try { localStorage.setItem(JOINED_KEY, JSON.stringify([...set])); } catch (e) {}
+  }
+  function randomCode(n){
+    const abc = "abcdefghijklmnopqrstuvwxyz0123456789"; const a = new Uint8Array(n);
+    (window.crypto || {}).getRandomValues ? crypto.getRandomValues(a) : a.forEach((_, i) => { a[i] = Math.floor(Math.random() * 256); });
+    return Array.from(a, (x) => abc[x % abc.length]).join("");
+  }
+  async function copyInviteLink(id, label){
+    let map = {}; try { map = JSON.parse(localStorage.getItem(INVITES_KEY) || "{}") || {}; } catch (e) {}
+    let code = map[id];
+    if (!code){
+      code = randomCode(16);
+      try { await firebase.firestore().doc("invites/" + code).set({ room: id, byKey: myNameKey, createdAt: Date.now() }); }
+      catch (e) { toast("Couldn't make an invite link."); return; }
+      map[id] = code; try { localStorage.setItem(INVITES_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    const link = location.origin + location.pathname + "?join=" + encodeURIComponent(id) + "&code=" + code;
+    try { await navigator.clipboard.writeText(link); toast(`Invite link for ${label} copied. Send it to a friend.`, 4200); }
+    catch (e) { try { window.prompt("Copy this invite link:", link); } catch (er) {} }
+  }
+  const joinsCache = {}, joinsSubs = {};
+  function joinsFor(id){
+    if (!joinsSubs[id] && db){
+      joinsSubs[id] = firebase.firestore().collection("joins").where("room", "==", id).onSnapshot((snap) => {
+        const ks = []; snap.forEach((d) => { const k = (d.data() || {}).key; if (k) ks.push(k); });
+        if (JSON.stringify(ks) === JSON.stringify(joinsCache[id] || [])) return;
+        joinsCache[id] = ks; renderRailChats();
+      }, () => {});
+    }
+    return joinsCache[id] || [];
+  }
+  async function joinFromInvite(){
+    let j = null;
+    try { j = JSON.parse(sessionStorage.getItem("crewchannel_join") || "null"); sessionStorage.removeItem("crewchannel_join"); } catch (e) {}
+    if (!j || j.room !== ROOM_ID) return;
+    try {
+      await firebase.firestore().doc("joins/" + j.room + "_" + myNameKey).set({ room: j.room, key: myNameKey, code: j.code, at: Date.now() });
+      rememberJoined(j.room, true);
+      toast("You're in! Welcome to the group.", 4200);
+    } catch (e) { toast("This invite link doesn't work anymore. Ask for a new one.", 5000); }
+  }
+
+  /* ---- AI meter ---- */
+  function usageDay(){ return new Date().toISOString().slice(0, 10); }
+  function safeKey(v){ return String(v || "").replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 40); }
+  let aiUsage = {}, aiUsageSub = null, aiUsageDay = "";
+  function logAiUsage(u){
+    if (!u || !u.provider || typeof firebase === "undefined") return;
+    const p = ["groq", "gemini", "claude"].includes(u.provider) ? u.provider : "other";
+    const fv = firebase.firestore.FieldValue;
+    const inc = (n) => (fv && fv.increment) ? fv.increment(n) : ((Number(aiUsage[p + "_" + (n === 1 ? "calls" : "tokens")]) || 0) + n);
+    const patch = { [p + "_tokens"]: inc(Number(u.tokens) || 0), [p + "_calls"]: inc(1), at: Date.now() };
+    if (p === "groq" && u.model && Number.isFinite(u.left)){
+      patch["left_" + safeKey(u.model)] = u.left;
+      if (Number.isFinite(u.limit)) patch["limit_" + safeKey(u.model)] = u.limit;
+    }
+    firebase.firestore().doc("usage/" + usageDay()).set(patch, { merge: true }).catch(() => {});
+    watchAiUsage();
+  }
+  function watchAiUsage(){
+    if (typeof firebase === "undefined" || aiUsageDay === usageDay()) return;
+    if (aiUsageSub){ try { aiUsageSub(); } catch (e) {} }
+    aiUsageDay = usageDay();
+    aiUsageSub = firebase.firestore().doc("usage/" + aiUsageDay).onSnapshot((d) => {
+      aiUsage = d.exists ? (d.data() || {}) : {}; if ($("#rolesModal").classList.contains("show")) renderAiMeter();
+    }, () => {});
+  }
+  function renderAiMeter(){
+    watchAiUsage();
+    const box = $("#aiMeter"); if (!box) return;
+    box.innerHTML = "";
+    const fmt = (n) => (Number(n) || 0).toLocaleString();
+    const any = ["groq", "gemini", "claude"].some((p) => Number(aiUsage[p + "_calls"]) > 0);
+    if (!any){ box.innerHTML = `<div class="hint">Nothing used yet today.</div>`; return; }
+    const names = { groq: "Groq (free, goes first)", gemini: "Gemini (free backup)", claude: "Claude (paid backup)" };
+    for (const p of ["groq", "gemini", "claude"]){
+      const calls = Number(aiUsage[p + "_calls"]) || 0;
+      if (!calls && p !== "groq") continue;
+      const row = document.createElement("div"); row.className = "ai-row";
+      const head = document.createElement("div"); head.className = "ai-head";
+      const nm = document.createElement("span"); nm.textContent = names[p];
+      const sm = document.createElement("small"); sm.textContent = `${fmt(calls)} replies · ${fmt(aiUsage[p + "_tokens"])} tokens`;
+      head.appendChild(nm); head.appendChild(sm); row.appendChild(head);
+      if (p === "groq"){
+        for (const key of Object.keys(aiUsage).filter((k) => k.startsWith("left_")).sort()){
+          const model = key.slice(5); const left = Number(aiUsage[key]); const lim = Number(aiUsage["limit_" + model]) || 0;
+          const pct = lim ? Math.max(0, Math.min(100, Math.round(left / lim * 100))) : 0;
+          const mrow = document.createElement("div"); mrow.className = "ai-model";
+          const b = document.createElement("b"); b.textContent = model.replace(/_/g, " ");
+          const sm2 = document.createElement("small"); sm2.textContent = lim ? `${fmt(left)} of ${fmt(lim)} left today` : `${fmt(left)} left today`;
+          const bar = document.createElement("div"); bar.className = "bar";
+          const fill = document.createElement("span"); fill.style.width = (lim ? pct : 100) + "%";
+          if (lim && pct <= 5) fill.className = "out"; else if (lim && pct <= 25) fill.className = "low";
+          bar.appendChild(fill);
+          mrow.appendChild(b); mrow.appendChild(sm2); mrow.appendChild(bar); row.appendChild(mrow);
+        }
+      }
+      box.appendChild(row);
+    }
+    const hint = document.createElement("div"); hint.className = "hint"; hint.style.marginTop = "8px";
+    hint.textContent = "Each Groq model has its own daily amount. When one runs out the bots move to the next, then to Gemini. Counts reset every day.";
+    box.appendChild(hint);
+  }
+
+  function moveTaskQuiet(id, status){ return db.doc(roomPath("tasks/" + id)).update({ status, done: status === "done", doneBy: "team" }).catch(() => {}); }
+
+  /* ---- skills ---- */
+  var SKILLS = {
+    web:      { label: "Builds web pages",       re: /\b(page|site|website|landing|html|web)\b|אתר|דף/i },
+    code:     { label: "Writes code",            re: /\b(code|script|game|app|program|function|javascript|python)\b|קוד|משחק|אפליקציה/i },
+    review:   { label: "Checks for mistakes",    re: /\b(check|review|test|proofread|fix|bugs?)\b|בדיק|תקן|לבדוק/i },
+    logo:     { label: "Logos & graphics",       re: /\b(logo|icon|graphic|svg|draw|drawing|banner)\b|לוגו|אייקון|ציור|באנר/i },
+    design:   { label: "Design & colours",       re: /\b(design|colou?rs?|layout|style|look)\b|עיצוב|צבע/i },
+    plan:     { label: "Plans & task lists",     re: /\b(plan|steps|schedule|organi[sz]e|roadmap|priorit)\w*|תוכנית|שלבים|לוח זמנים/i },
+    docs:     { label: "Writes documents",       re: /\b(document|write|text|copy|article|report|summary|email)\b|מסמך|לכתוב|טקסט|סיכום/i },
+    business: { label: "Business & prices",      re: /\b(price|pricing|business|customers?|sell|money|market|budget)\b|מחיר|עסק|לקוח|תקציב/i },
+    explain:  { label: "Explains & homework",    re: /\b(explain|homework|learn|research|compare|why)\b|הסבר|שיעורי|מחקר|להשוות/i },
+    sports:   { label: "Training & sports",      re: /\b(train|training|workout|sport|basketball|football|exercise)\b|אימון|כדורסל|כדורגל|ספורט/i },
+    ideas:    { label: "Ideas & names",          re: /\b(ideas?|names?|brainstorm|creative)\b|רעיון|רעיונות|שם/i },
+  };
+  var DEFAULT_SKILLS = {
+    toma:["ideas", "review"], pupchi:["logo", "design"], percy:["plan"], gili:["review"], vera:["review", "docs"],
+    dana:["plan", "docs"], ori:["explain", "docs"], lior:["web", "design"], kobi:["sports", "docs"], yoni:["code", "web"], avi:["business", "plan"],
+  };
+  function skillsOf(bot){ return (bot && Array.isArray(bot.skills)) ? bot.skills.filter((k) => SKILLS[k]) : ((bot && DEFAULT_SKILLS[bot.id]) || []); }
+  function bestBotForTask(task, crew, assigned){
+    const need = Object.keys(SKILLS).filter((k) => SKILLS[k].re.test(String(task || "")));
+    if (!need.length) return assigned;
+    const score = (b) => skillsOf(b).filter((k) => need.includes(k)).length;
+    if (assigned && score(assigned) > 0) return assigned;
+    const best = crew.map((b) => ({ b, n: score(b) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0];
+    return best ? best.b : assigned;
+  }
+  function renderSkillChips(selected){
+    const box = $("#botSkills"); if (!box) return;
+    box.innerHTML = "";
+    const on = new Set(selected || []);
+    for (const [k, v] of Object.entries(SKILLS)){
+      const lab = document.createElement("label");
+      const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = k; cb.checked = on.has(k);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(v.label));
+      box.appendChild(lab);
+    }
+  }
+
+  /* ---- /vote: every bot answers yes or no with one reason ---- */
+  async function startVote(rootId, m){
+    if (!db || !sample) return;
+    if ((m.ts || 0) < Date.now() - 10 * 60000) return;
+    const claim = await acquireClaim(db.doc(roomPath("claims/vote_" + rootId)), { holder: HOLDER, ttlMs: 10 * 60000 }).catch(() => ({ acquired:false }));
+    if (!claim.acquired) return;
+    const crew = teamCrew().slice(0, 12);
+    if (!crew.length){ toast("There are no bots here to vote."); return; }
+    const host = crew.find((b) => b.id === "percy") || crew.find((b) => skillsOf(b).includes("plan")) || crew[0];
+    const q = String(m.vote.q || "").slice(0, 200);
+    const prompt = [
+      `A group chat called "${roomName || ROOM_TITLE}" is voting. ${m.senderName} asked: "${q}"`,
+      groupGoal ? `The group's goal: ${groupGoal}` : "",
+      crewNotes ? `Crew notes: ${crewNotes.slice(0, 600)}` : "",
+      "Each of these bots votes yes or no, in character, with ONE short reason (under 15 words) in its own voice:",
+      crew.map((b) => `- ${b.name}: ${String(b.persona || b.role || "").slice(0, 160)}${jobOf(b) ? " Job: " + jobOf(b).slice(0, 100) : ""}`).join("\n"),
+      "Bots really disagree when their personalities would. Write the reasons in the language of the question.",
+      `Reply with JSON only: {"votes":[{"bot":"Name","vote":"yes" or "no","why":"..."}]}`,
+    ].filter(Boolean).join("\n");
+    let votes = [];
+    try {
+      botTypingOn(host, 20000);
+      const res = await sample(prompt, { modelTier: "default", maxTokens: 900, provider: host.provider });
+      const j = parseJsonLoose(res.text);
+      votes = (j && Array.isArray(j.votes) ? j.votes : []).map((v) => ({
+        bot: crew.find((b) => b.name.toLowerCase() === String((v && v.bot) || "").trim().toLowerCase()),
+        yes: /^(yes|y|כן)$/i.test(String((v && v.vote) || "").trim()), why: cleanText(v && v.why, 140),
+      })).filter((v) => v.bot);
+    } catch (e) {} finally { botTypingOff(host); }
+    if (!votes.length){ toast("The vote didn't work this time. Try again in a minute."); return; }
+    const yes = votes.filter((v) => v.yes).length, no = votes.length - yes;
+    const he = /[֐-׿]/.test(q);
+    const head = he ? `הצבעה: "${q}"\nבעד ${yes} · נגד ${no}` : `Crew vote: "${q}"\nYes ${yes} · No ${no}`;
+    const lines = votes.map((v) => `${v.yes ? "👍" : "👎"} ${v.bot.name}: ${v.why}`);
+    await db.collection(roomPath("messages")).add({
+      text: head + "\n" + lines.join("\n"), senderName: host.name, senderType: "bot", botId: host.id, colorVar: host.colorVar,
+      ts: Date.now(), replyTo: rootId, chainDepth: 1, voteMeta: { q, yes, no },
+    });
+  }
+
+  /* ---- reminders ---- */
+  var reminders = {};
+  const REMIND_RE = /^(?:\/remind\b|remind me\b|תזכיר(?:י)? לי\b)/i;
+  function isReminderText(t){ return REMIND_RE.test(String(t || "").trim()); }
+  const DAYS_EN = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  const DAYS_HE = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
+  function parseWhen(body){
+    let t = " " + body + " ", now = new Date(), at = null, dayShift = null, hh = null, mm = 0, found = false;
+    const cut = (re) => { const m = t.match(re); if (m){ t = t.replace(m[0], " "); found = true; } return m; };
+    let m = cut(/\bin\s+(\d{1,3})\s*(minutes?|mins?|m|hours?|hrs?|h|days?|d)\b/i) || cut(/בעוד\s+(\d{1,3})\s*(דקות|דקה|שעות|שעה|ימים|יום)/);
+    if (m){
+      const n = Number(m[1]); const u = m[2].toLowerCase();
+      const ms = /^(m|min|mins|minute|minutes|דקות|דקה)$/.test(u) ? 60000 : /^(h|hr|hrs|hour|hours|שעות|שעה)$/.test(u) ? 3600000 : 86400000;
+      return { at: Date.now() + n * ms, rest: t };
+    }
+    if (cut(/בעוד\s+שעה/)) return { at: Date.now() + 3600000, rest: t };
+    if (cut(/\btomorrow\b|מחר/i)) dayShift = 1;
+    else if (cut(/\btoday\b|היום/i)) dayShift = 0;
+    else if (cut(/\btonight\b|הערב/i)){ dayShift = 0; hh = 20; }
+    else {
+      const d = cut(new RegExp("\\b(?:on\\s+)?(" + DAYS_EN.join("|") + ")\\b", "i")) || cut(new RegExp("(?:ב?יום\\s+)(" + DAYS_HE.join("|") + ")"));
+      if (d){
+        let idx = DAYS_EN.indexOf(d[1].toLowerCase()); if (idx < 0) idx = DAYS_HE.indexOf(d[1]);
+        dayShift = (idx - now.getDay() + 7) % 7 || 7;
+      }
+    }
+    const tm = cut(/\b(?:at\s+)?(\d{1,2}):(\d{2})\s*(am|pm)?\b/i) || cut(/\bat\s+(\d{1,2})\s*(am|pm)?\b/i) || cut(/\b(\d{1,2})\s*(am|pm)\b/i) || cut(/ב-?\s?(\d{1,2}):(\d{2})/) || cut(/בשעה\s+(\d{1,2})(?::(\d{2}))?/);
+    if (tm){
+      hh = Number(tm[1]);
+      const second = tm[2] && /^\d+$/.test(tm[2]) ? Number(tm[2]) : 0; mm = second;
+      const ap = (tm[3] || (tm[2] && !/^\d+$/.test(tm[2]) ? tm[2] : "") || "").toLowerCase();
+      if (ap === "pm" && hh < 12) hh += 12; if (ap === "am" && hh === 12) hh = 0;
+      if (!ap && hh >= 1 && hh <= 7) hh += 12; // "at 5" means the afternoon
+    }
+    if (!found) return null;
+    const d = new Date(now);
+    if (dayShift !== null) d.setDate(d.getDate() + dayShift);
+    d.setHours(hh !== null ? hh : (dayShift ? 9 : now.getHours() + 1), hh !== null ? mm : 0, 0, 0);
+    at = d.getTime();
+    if (at <= Date.now() && dayShift === null) at += 86400000; // a time that already passed today means tomorrow
+    if (at <= Date.now()) return null;
+    return { at, rest: t };
+  }
+  function cleanRemindWhat(s){
+    return cleanText(String(s || "").replace(/\s+/g, " ").replace(/^\s*(to|that|about|ל|ש|על)\s+/i, "").replace(/\s+(to|ל)\s*$/i, ""), 200);
+  }
+  async function createReminder(text){
+    const body = text.trim().replace(REMIND_RE, "").trim();
+    let when = parseWhen(body), what = when ? cleanRemindWhat(when.rest) : "";
+    if (!when && sample){
+      try {
+        const now = new Date();
+        const res = await sample(`Now it is ${now.toString()}. Someone wrote a reminder: "${body}". Reply with JSON only: {"at":"YYYY-MM-DDTHH:MM" in their local time, "what":"what to remind them about, short, same language"}. If there's no time in it, use {"at":""}.`, { modelTier: "quick", maxTokens: 120 });
+        const j = parseJsonLoose(res.text);
+        const t = j && j.at ? new Date(j.at).getTime() : NaN;
+        if (Number.isFinite(t) && t > Date.now()){ when = { at: t }; what = cleanRemindWhat(j.what || body); }
+      } catch (e) {}
+    }
+    if (!when){ toast('Say when, like: remind me Friday at 5 to send the stats (or "in 20 minutes", "tomorrow at 9").', 6000); return null; }
+    if (!what){ toast("Say what to remind you about."); return null; }
+    try {
+      await db.collection(roomPath("reminders")).add({ text: what, at: when.at, forKey: myNameKey, forName: identity.name, byKey: myNameKey, done: false, ts: Date.now() });
+      toast("Reminder set for " + fmtWhen(when.at) + ".", 4200);
+      return { at: when.at };
+    } catch (e) { toast("Couldn't save the reminder."); return null; }
+  }
+  function fmtWhen(ms){
+    const d = new Date(ms), now = new Date();
+    const same = d.toDateString() === now.toDateString();
+    const tmr = new Date(now); tmr.setDate(now.getDate() + 1);
+    const day = same ? "today" : d.toDateString() === tmr.toDateString() ? "tomorrow" : d.toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+    return day + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  function renderReminders(){
+    const box = $("#remList"); if (!box) return;
+    const list = Object.entries(reminders || {}).filter(([, r]) => !r.done).sort((a, b) => a[1].at - b[1].at);
+    box.innerHTML = "";
+    const h = document.createElement("h4"); h.textContent = "Reminders"; box.appendChild(h);
+    if (!list.length){ const e = document.createElement("div"); e.className = "board-empty"; e.textContent = "None. Write \"remind me tomorrow at 9 to …\" in the chat."; box.appendChild(e); return; }
+    for (const [id, r] of list){
+      const row = document.createElement("div"); row.className = "rem-row";
+      const w = document.createElement("span"); w.className = "when"; w.textContent = fmtWhen(r.at);
+      const t = document.createElement("span"); t.className = "what"; t.textContent = (r.forName ? r.forName + ": " : "") + r.text; t.dir = "auto";
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Delete reminder");
+      x.addEventListener("click", () => db.doc(roomPath("reminders/" + id)).delete().catch(() => toast("Only whoever set it can delete it.")));
+      row.appendChild(w); row.appendChild(t); row.appendChild(x); box.appendChild(row);
+    }
+  }
+  async function checkReminders(){
+    if (!db || isDM()) return;
+    const due = Object.entries(reminders || {}).filter(([, r]) => !r.done && r.at <= Date.now());
+    for (const [id, r] of due){
+      const claim = await acquireClaim(db.doc(roomPath("claims/remind_" + id)), { holder: HOLDER, ttlMs: 10 * 60000 }).catch(() => ({ acquired:false }));
+      if (!claim.acquired) continue;
+      const crew = teamCrew();
+      const bot = crew.find((b) => b.id === "shugi") || crew.find((b) => skillsOf(b).includes("plan")) || crew[0];
+      const he = /[֐-׿]/.test(r.text);
+      const late = Date.now() - r.at > 15 * 60000;
+      const text = he ? `⏰ ${r.forName || ""}, תזכורת: ${r.text}${late ? " (קצת באיחור)" : ""}` : `⏰ ${r.forName || "Hey"}, reminder: ${r.text}${late ? " (a bit late)" : ""}`;
+      try {
+        await db.doc(roomPath("reminders/" + id)).update({ done: true, firedAt: Date.now() });
+        if (bot) await db.collection(roomPath("messages")).add({ text, senderName: bot.name, senderType: "bot", botId: bot.id, colorVar: bot.colorVar, ts: Date.now(), chainDepth: 1, remindMeta: { id } });
+      } catch (e) {}
+    }
+  }
+  setInterval(checkReminders, 20000);
+  window.crewDebug = Object.assign(window.crewDebug || {}, { checkReminders, parseWhen, weekKey, bestBotForTask });
+  setTimeout(checkReminders, 5000);
+
+  /* ---- likes + bot of the week ---- */
+  var likesThisWeek = {}, likesLastWeek = {};
+  function weekKey(offset){
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    d.setDate(d.getDate() - ((d.getDay() + 6) % 7) + 7 * (offset || 0)); // Monday of that week
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function botOfWeekId(){
+    const e = Object.entries(likesLastWeek || {}).filter(([k, v]) => bots[k] && Number(v) > 0).sort((a, b) => b[1] - a[1]);
+    return e.length ? e[0][0] : null;
+  }
+  function buildLikeRow(m){
+    const likes = (m.likes && typeof m.likes === "object") ? m.likes : {};
+    const n = Object.keys(likes).length, mine = !!likes[myNameKey];
+    const wrap = document.createElement("div"); wrap.className = "like-row";
+    const b = document.createElement("button"); b.type = "button";
+    b.className = "like-btn" + (mine ? " on" : "") + (n ? "" : " zero");
+    b.textContent = "👍" + (n ? " " + n : "");
+    b.title = mine ? "Remove your 👍" : "Good reply"; b.setAttribute("aria-pressed", String(mine)); b.setAttribute("aria-label", (mine ? "Remove like" : "Like this reply") + (n ? ", " + n + " likes" : ""));
+    b.addEventListener("click", async () => {
+      const next = Object.assign({}, likes);
+      if (mine) delete next[myNameKey]; else next[myNameKey] = true;
+      try {
+        await db.collection(roomPath("messages")).doc(m.id).update({ likes: next });
+        const fv = firebase.firestore.FieldValue;
+        const delta = mine ? -1 : 1;
+        await db.doc(roomPath("memory/likes_" + weekKey(0))).set({ [m.botId]: (fv && fv.increment) ? fv.increment(delta) : Math.max(0, (Number(likesThisWeek[m.botId]) || 0) + delta) }, { merge: true });
+      } catch (e) { toast("Couldn't save the 👍."); }
+    });
+    wrap.appendChild(b);
+    return wrap;
+  }
+  function likedBlock(bot){
+    const liked = messages.filter((x) => x.botId === bot.id && x.likes && Object.keys(x.likes).length && x.text)
+      .sort((a, b) => Object.keys(b.likes).length - Object.keys(a.likes).length).slice(0, 3);
+    if (!liked.length) return "";
+    return "PEOPLE LOVED THESE REPLIES FROM YOU (keep that energy, don't repeat them):\n" + liked.map((x) => "- " + String(x.text).replace(/\s+/g, " ").slice(0, 160)).join("\n");
+  }
+  function renderWeekBoard(){
+    const box = $("#weekBoard"); if (!box) return;
+    box.innerHTML = "";
+    const win = botOfWeekId();
+    if (win){ const p = document.createElement("div"); p.className = "hint"; p.textContent = `🏆 Last week's winner: ${(bots[win] || {}).name}.`; box.appendChild(p); }
+    const e = Object.entries(likesThisWeek || {}).filter(([k, v]) => bots[k] && Number(v) > 0).sort((a, b) => b[1] - a[1]);
+    if (!e.length){ const h = document.createElement("div"); h.className = "hint"; h.textContent = "No 👍 yet this week. Tap 👍 under a bot reply you like."; box.appendChild(h); return; }
+    for (const [id, n] of e.slice(0, 8)){
+      const r = document.createElement("div"); r.className = "week-row";
+      const nm = document.createElement("span"); nm.textContent = bots[id].name;
+      const c = document.createElement("b"); c.textContent = "👍 " + n;
+      r.appendChild(nm); r.appendChild(c); box.appendChild(r);
+    }
+  }
+
+  /* ---- search in every group ---- */
+  const searchCache = {}; let searchTimer = null, searchSeq = 0;
+  function searchAllSoon(){ clearTimeout(searchTimer); searchTimer = setTimeout(searchAllGroups, 350); }
+  async function searchAllGroups(){
+    const q = $("#searchInput").value.trim().toLowerCase();
+    const box = $("#searchResults");
+    if (!q || q.length < 2 || !$("#searchAll").checked){ box.hidden = true; return; }
+    const seq = ++searchSeq;
+    box.hidden = false; box.innerHTML = `<div class="sr-empty">Searching every group…</div>`;
+    const hits = [];
+    for (const r of allRooms()){
+      let c = searchCache[r.id];
+      if (!c || Date.now() - c.at > 60000){
+        try {
+          const snap = await db.collection(roomBase(r.id) + "messages").orderBy("ts", "desc").limit(300).get();
+          c = searchCache[r.id] = { at: Date.now(), docs: snap.docs.map((d) => Object.assign({ id: d.id }, d.data())) };
+        } catch (e) { continue; }
+      }
+      for (const m of c.docs){
+        const files = (m.files || []).map((f) => f.name).join(" ");
+        if (String(m.text || "").toLowerCase().includes(q) || files.toLowerCase().includes(q)) hits.push({ room: r, m });
+      }
+    }
+    if (seq !== searchSeq) return;
+    hits.sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0));
+    box.innerHTML = "";
+    $("#searchCount").textContent = `${hits.length} found`;
+    if (!hits.length){ box.innerHTML = `<div class="sr-empty">Nothing found in any group.</div>`; return; }
+    for (const h of hits.slice(0, 40)){
+      const b = document.createElement("button"); b.type = "button"; b.className = "sr-item";
+      const top = document.createElement("div"); top.className = "sr-top";
+      const g = document.createElement("span"); g.className = "sr-group"; g.textContent = h.room.label;
+      const who = document.createElement("span"); who.textContent = (h.m.senderName || "") + " · " + fmtWhen(h.m.ts || Date.now());
+      top.appendChild(g); top.appendChild(who);
+      const tx = document.createElement("div"); tx.className = "sr-text"; tx.dir = "auto";
+      const full = String(h.m.text || "") + ((h.m.files || []).length ? "  📎 " + h.m.files.map((f) => f.name).join(", ") : "");
+      const i = full.toLowerCase().indexOf(q);
+      const start = Math.max(0, i - 30);
+      const piece = (start ? "…" : "") + full.slice(start, start + 140);
+      const j = piece.toLowerCase().indexOf(q);
+      if (j >= 0){ tx.appendChild(document.createTextNode(piece.slice(0, j))); const mk = document.createElement("mark"); mk.textContent = piece.slice(j, j + q.length); tx.appendChild(mk); tx.appendChild(document.createTextNode(piece.slice(j + q.length))); }
+      else tx.textContent = piece;
+      b.appendChild(top); b.appendChild(tx);
+      b.addEventListener("click", () => {
+        try { sessionStorage.setItem("crewchannel_jump", h.m.id); } catch (e) {}
+        if (h.room.id === hereId()){ $("#searchResults").hidden = true; jumpToSearchHit(); }
+        else goToRoom(h.room.id);
+      });
+      box.appendChild(b);
+    }
+  }
+  function jumpToSearchHit(){
+    let id = null; try { id = sessionStorage.getItem("crewchannel_jump"); } catch (e) {}
+    if (!id) return;
+    const el = document.querySelector(`#thread .msg-row[data-id="${CSS.escape(id)}"]`);
+    if (!el) return;
+    try { sessionStorage.removeItem("crewchannel_jump"); } catch (e) {}
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2400);
+  }
+
   function closeDrawer(){ $("#rail").classList.remove("open"); $("#drawerBackdrop").classList.remove("show"); }
   $("#menuBtn").addEventListener("click", () => { $("#rail").classList.add("open"); $("#drawerBackdrop").classList.add("show"); });
   $("#drawerBackdrop").addEventListener("click", closeDrawer);
