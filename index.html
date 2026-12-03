@@ -927,6 +927,47 @@
   .sr-item mark{ background:color-mix(in srgb, #facc15 55%, transparent); color:inherit; border-radius:3px; }
   .sr-empty{ font-size:13px; color:var(--muted); padding:8px 4px; }
   .msg-row.flash .bubble{ box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+
+  /* ---------- groups inside a chat ---------- */
+  .sg-item{
+    display:flex; align-items:center; gap:10px; width:100%; padding:7px 6px; border:0; background:none; border-radius:10px;
+    color:var(--rail-ink); cursor:pointer; text-align:left; font:inherit; position:relative;
+  }
+  .sg-item:hover{ background:var(--rail-hover); }
+  .sg-item.here{ background:var(--rail-hover); box-shadow:inset 0 0 0 1.5px var(--accent); }
+  .sg-hash{ width:30px; height:30px; flex:none; border-radius:9px; display:grid; place-items:center; font-weight:800; font-size:16px;
+    background:color-mix(in srgb, var(--rail-ink) 8%, transparent); color:var(--rail-ink); }
+  .sg-item.work .sg-hash{ background:#2563EB; color:#fff; }
+  .sg-text{ flex:1; min-width:0; display:flex; flex-direction:column; }
+  .sg-text b{ font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sg-text small{ font-size:12px; color:var(--rail-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sg-del{ border:0; background:none; color:var(--rail-muted); font-size:16px; padding:2px 7px; border-radius:6px; cursor:pointer; opacity:0; }
+  .sg-item:hover .sg-del, .sg-del:focus-visible{ opacity:1; }
+  @media (hover:none){ .sg-del{ opacity:.6; } }
+  .sg-del:hover{ color:var(--danger, #c0262d); }
+  .sg-form{ margin-top:6px; padding:10px; border:1px solid var(--rail-border); border-radius:12px; display:flex; flex-direction:column; gap:8px; background:var(--rail-bg); }
+  .sg-form[hidden]{ display:none !important; }
+  .sg-form input[type=text]{ width:100%; padding:9px 10px; border-radius:9px; border:1px solid var(--rail-border); background:var(--rail-bg); color:var(--rail-ink); font:inherit; font-size:14px; }
+  .sg-form .mini-label{ font-size:12px; font-weight:700; color:var(--rail-muted); }
+  .sg-form .row-check{ display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--rail-ink); }
+  .sg-form .picks{ display:flex; flex-wrap:wrap; gap:5px; }
+  .sg-form .picks label{ display:flex; align-items:center; gap:4px; font-size:12px; padding:4px 8px; border-radius:99px; border:1px solid var(--rail-border); cursor:pointer; color:var(--rail-ink); }
+  .sg-form .form-actions{ display:flex; gap:6px; }
+  .sg-form .form-actions button{ flex:1; padding:9px; border-radius:9px; border:1px solid var(--rail-border); background:none; color:var(--rail-ink); font:inherit; font-weight:700; font-size:13px; cursor:pointer; }
+  .sg-form .form-actions button.primary{ background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+  #sgNewBtn[hidden]{ display:none !important; }
+  /* goal bar extras: work mode + files */
+  .goal-wrap{ display:flex; align-items:center; gap:8px; }
+  .goal-wrap .goal-btn{ flex:1; min-width:0; }
+  .goal-chip{ flex:none; border:1px solid var(--border-soft); background:var(--surface); color:var(--ink-dim); border-radius:99px; padding:3px 10px; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .goal-chip.on{ background:#2563EB; color:#fff; border-color:#2563EB; }
+  .goal-chip:disabled{ cursor:default; opacity:.85; }
+  #filesModal{ position:fixed; inset:0; z-index:57; display:none; align-items:center; justify-content:center; background:color-mix(in srgb, #000 55%, transparent); padding:16px; }
+  #filesModal.show{ display:flex; }
+  #filesModal .modal-card{ max-height:90vh; overflow:auto; }
+  #filesModal .modal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .files-list{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .files-list .who{ font-size:11.5px; color:var(--muted); margin:-2px 0 0 4px; }
 </style>
 </head>
 <body>
@@ -1000,12 +1041,27 @@
 
   <div class="body-grid">
     <nav id="rail">
+      <div class="rail-group" data-fold="subgroups" id="sgGroup" hidden>
+        <h2 id="sgTitle">Groups</h2>
+        <div class="rail-list" id="sgList"></div>
+        <button type="button" class="rail-add-btn" id="sgNewBtn" hidden>+ New group</button>
+        <div class="sg-form" id="sgForm" hidden>
+          <input type="text" id="sgName" maxlength="30" placeholder="Group name, e.g. Work site" autocomplete="off">
+          <label class="row-check"><input type="checkbox" id="sgWork"> Work mode (bots focus on getting things done)</label>
+          <div class="mini-label">Bots in it</div>
+          <div class="picks" id="sgBots"></div>
+          <div class="form-actions">
+            <button type="button" id="sgCancel">Cancel</button>
+            <button type="button" class="primary" id="sgCreate">Create</button>
+          </div>
+        </div>
+      </div>
       <div class="rail-group" data-fold="chats" id="chatsGroup">
-        <h2>Groups</h2>
+        <h2>Chats</h2>
         <div class="rail-list" id="railChatList"></div>
-        <button type="button" class="rail-add-btn" id="railNewChatBtn" hidden>+ New group</button>
+        <button type="button" class="rail-add-btn" id="railNewChatBtn" hidden>+ New chat</button>
         <div class="rail-newchat" id="railNewChatForm" hidden>
-          <input type="text" id="railNewChatName" maxlength="30" placeholder="Group name, e.g. Homework" autocomplete="off">
+          <input type="text" id="railNewChatName" maxlength="30" placeholder="Chat name, e.g. Homework" autocomplete="off">
           <div class="mini-label">Type</div>
           <div class="type-row" id="railNewChatType">
             <button type="button" data-vibe="hangout" class="on">Hangout</button>
@@ -1402,6 +1458,19 @@
   </div>
 </div>
 
+<div id="filesModal" role="dialog" aria-modal="true" aria-labelledby="filesTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="filesTitle">Files</h2>
+      <button type="button" class="modal-close" id="filesClose" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="modal-sub">Everything the bots made here: pages, documents, code and logos.</p>
+    <div class="files-list" id="filesList"></div>
+  </div>
+</div>
+
 <div id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
   <div class="modal-card">
     <div class="modal-head">
@@ -1416,7 +1485,12 @@
       <div class="hint">Every bot in this group keeps it in mind and works toward it. Leave it empty for no goal.</div>
     </div>
     <div class="field">
-      <label for="notesInput">Crew notes: every bot, in every group</label>
+      <label for="groupNotesInput">Notes for this group</label>
+      <textarea id="groupNotesInput" maxlength="1500" rows="5" placeholder="Facts, links, decisions for this group only. e.g. Site colours: blue and orange. Deadline Friday."></textarea>
+      <div class="hint">Only the bots here read these.</div>
+    </div>
+    <div class="field">
+      <label for="notesInput">Crew notes: every bot, everywhere</label>
       <textarea id="notesInput" maxlength="1500" rows="7" placeholder="Things all the bots should always know. e.g. The league site uses blue and orange. Nitay's team plays on Mondays."></textarea>
       <div class="hint">All bots in all groups read these before they answer.</div>
     </div>
@@ -1654,7 +1728,7 @@
   let rolePerms = { admin: DEFAULT_ROLE_PERMS.admin, member: DEFAULT_ROLE_PERMS.member };
   let customRanks = {}; // rank id -> { name, color, emoji, show }
   let crewMemory = { facts: [], summary: "" };
-  let groupGoal = "", crewNotes = "";
+  let groupGoal = "", crewNotes = "", groupNotes = "";
   let lessons = [];   // [{id, botId, bad, better}]
   let tasks = {};     // id -> {text, who, done, byKey, ts}
   let scores = {};    // nameKey -> {name, points}
@@ -2041,13 +2115,24 @@
       return Object.assign(r, { private: r.id !== "default" && o.private === true, access: Array.isArray(o.access) ? o.access.slice(0, 60) : [] });
     }).filter((r) => !r.private || siteOwner || (meKey && r.access.includes(meKey)) || joinedRoomsLS().includes(r.id));
   }
-  function roomBase(id){ return (!id || id === "default") ? "" : "rooms/" + id + "/"; }
+  // Groups inside a chat have ids like "g-default-gab12cd" (parent chat + group id)
+  // and keep everything under <chat>/groups/<group>/...
+  const GROUP_ID_RE = /^g-(default|chat[0-9]{1,2})-(g[a-z0-9]{4,20})$/;
+  function groupParts(id){ const m = GROUP_ID_RE.exec(id || ""); return m ? { parent: m[1], gid: m[2] } : null; }
+  function roomBase(id){
+    const g = groupParts(id);
+    if (g) return roomBase(g.parent) + "groups/" + g.gid + "/";
+    return (!id || id === "default") ? "" : "rooms/" + id + "/";
+  }
+  function isGroupRoom(){ return !!groupParts(ROOM_ID); }
+  function groupParent(){ const g = groupParts(ROOM_ID); return g ? g.parent : null; }
   let ROOM_ID = null;
   // Private chats with a bot live under dms/<you>/<bot>/..., only you can open them.
   function isDM(){ return !!ROOM_ID && ROOM_ID.startsWith("dm-"); }
   function dmBotId(){ return isDM() ? ROOM_ID.slice(3) : null; }
   function roomPath(path){
     if (isDM()) return "dms/" + myNameKey + "/" + dmBotId() + "/" + path;
+    if (isGroupRoom()) return roomBase(ROOM_ID) + path;
     return (!ROOM_ID || ROOM_ID === "default") ? path : "rooms/" + ROOM_ID + "/" + path;
   }
 
@@ -2365,7 +2450,8 @@
     btn.setAttribute("aria-pressed", String(on));
     btn.title = on ? "Work mode is on (tap to go back to normal)" : "Turn on work mode";
     btn.hidden = isDM() || (!hasPerm("manageRoom") && !on);
-    const label = isDM() ? "Private chat · tap \"back\" to return" : ((allRooms().find((r) => r.id === (ROOM_ID || "default")) || {}).label || "Chat");
+    let label = isDM() ? "Private chat · tap \"back\" to return" : ((allRooms().find((r) => r.id === (ROOM_ID || "default")) || {}).label || "Chat");
+    if (isGroupRoom()) label = ((allRooms().find((r) => r.id === groupParent()) || {}).label || "Chat") + " › group";
     $("#roomSub").textContent = label + (on ? " · Work mode" : "");
     $("#switchChatBtn").textContent = isDM() ? "back" : "switch chat";
   }
@@ -2387,6 +2473,7 @@
       const def = allRooms().find((r) => r.id === (ROOM_ID || "default")) || {};
       roomName = d.name ? String(d.name).slice(0, 60) : ROOM_TITLE;
       roomVibe = ["hangout", "work", "sports"].includes(d.vibe) ? d.vibe : (def.vibe || "hangout");
+      setTimeout(renderGoalBar, 0);
       roomMaxChimes = Number.isInteger(d.maxChimes) ? Math.max(0, Math.min(3, d.maxChimes)) : 1;
       roomSlow = Number.isInteger(d.slow) ? Math.max(0, Math.min(600, d.slow)) : 0;
       roomBudget = d.budget === "full" ? "full" : "save";
@@ -2432,6 +2519,18 @@
         if (!s.exists){ toast("Couldn't find that bot."); return; }
         await db.collection(roomPath("bots")).doc(dmBotId()).set(Object.assign({}, s.data(), { active:true }));
         await db.doc(roomPath("settings/room")).set({ name: (s.data().name || "Bot") + " · private", vibe:"hangout", maxChimes:0, from, budget:"save" }, { merge:true });
+        return;
+      }
+      if (isGroupRoom()){
+        const base = roomBase(groupParent());
+        const gs = await db.doc(base + "groups/" + groupParts(ROOM_ID).gid).get();
+        const g = gs.exists ? (gs.data() || {}) : {};
+        for (const id of (Array.isArray(g.seedBots) ? g.seedBots : []).slice(0, 12)){
+          const sb = await db.doc(base + "bots/" + id).get();
+          if (sb.exists) await db.collection(roomPath("bots")).doc(id).set(Object.assign({}, sb.data(), { active:true }));
+        }
+        const st = await db.doc(roomPath("settings/room")).get();
+        if (!st.exists) await db.doc(roomPath("settings/room")).set({ name: cleanText(g.name, 40) || "Group", vibe: g.vibe === "work" ? "work" : "hangout", maxChimes: 1, budget: "save" });
         return;
       }
       const meta = chatMeta(ROOM_ID || "default");
@@ -2823,7 +2922,12 @@
   function chooseRoom(id){
     ROOM_ID = id;
     $("#roomGate").classList.add("hidden");
-    const label = id.startsWith("dm-") ? "Private chat" : ((allRooms().find(r => r.id === id) || {}).label || "Chat");
+    let label = id.startsWith("dm-") ? "Private chat" : ((allRooms().find(r => r.id === id) || {}).label || "Chat");
+    if (GROUP_ID_RE.test(id)){
+      const p = groupParts(id);
+      let gl = ""; try { gl = sessionStorage.getItem("crewchannel_group_label") || ""; } catch (e) {}
+      label = ((allRooms().find(r => r.id === p.parent) || {}).label || "Chat") + " › " + (gl || "group");
+    }
     $("#roomSub").textContent = label;
     if (identity && identity.name){
       resumeAs(identity.name);
@@ -2847,7 +2951,7 @@
   (function resumeRoomIfAsked(){
     let id = null;
     try { id = sessionStorage.getItem(RESUME_ROOM_KEY); sessionStorage.removeItem(RESUME_ROOM_KEY); } catch (e) {}
-    if (id && /^(default|chat[0-9]{1,2}|dm-[A-Za-z0-9_-]{1,40})$/.test(id)) chooseRoom(id);
+    if (id && (/^(default|chat[0-9]{1,2}|dm-[A-Za-z0-9_-]{1,40})$/.test(id) || GROUP_ID_RE.test(id))) chooseRoom(id);
   })();
   let chatListReadyDone;
   const chatListReady = new Promise((r) => { chatListReadyDone = r; setTimeout(r, 4000); });
@@ -2948,6 +3052,7 @@
       myNameKey = nameKeyFor(identity.name);
       await joinFromInvite();
       subscribeOwner();
+      setTimeout(renderSubgroups, 0);
       subscribeMembers();
       subscribeRoles();
       subscribeRoomSettings();
@@ -3119,6 +3224,7 @@
     renderChatsSection();
     renderAiMeter();
     renderWeekBoard();
+    renderGoalBar();
     renderMemoryList();
     renderBoard();
     $("#notifyInput").value = notifyPref();
@@ -3810,6 +3916,7 @@
       messages = docs;
       renderMessages();
       jumpToSearchHit();
+      renderGoalBar();
       if (!isDM() && document.visibilityState === "visible") markSeen(hereId(), Date.now());
 
       if (!initialLoadDone){
@@ -4132,6 +4239,7 @@
       people.length ? `People in this chat: ${people.join(", ")}.` : "",
       memoryBlock(),
       (groupGoal && !isDM()) ? `THIS GROUP'S GOAL (keep it in mind and steer toward it when it fits): ${groupGoal}` : "",
+      (groupNotes && !isDM()) ? `NOTES FOR THIS GROUP (facts and decisions, always true here):\n${groupNotes.slice(0, saving() ? 700 : 1500)}` : "",
       crewNotes ? `CREW NOTES (shared with every bot in every group, always true):\n${crewNotes.slice(0, saving() ? 800 : 1500)}` : "",
       lessonBlock(bot),
       likedBlock(bot),
@@ -4694,7 +4802,8 @@
       db.doc(roomPath("memory/likes_" + weekKey(-1))).onSnapshot((d) => { likesLastWeek = d.exists ? (d.data() || {}) : {}; renderBotRail(); renderMessages(); }, () => {});
     }
     if (!isDM()) db.doc(roomPath("memory/goal")).onSnapshot((d) => {
-      groupGoal = d.exists ? cleanText((d.data() || {}).text, 300) : ""; renderGoalBar();
+      groupGoal = d.exists ? cleanText((d.data() || {}).text, 300) : "";
+      groupNotes = d.exists ? String((d.data() || {}).notes || "").slice(0, 1500) : ""; renderGoalBar();
     }, () => {});
     firebase.firestore().doc("memory/notes").onSnapshot((d) => {
       crewNotes = d.exists ? String((d.data() || {}).text || "").slice(0, 1500) : ""; renderGoalBar();
@@ -5324,7 +5433,7 @@
     const box = $("#railChatList");
     if (!box) return;
     box.innerHTML = "";
-    const here = hereId();
+    const here = isGroupRoom() ? groupParent() : hereId();
     const rooms = allRooms();
     for (const id of Object.keys(grpPeek)) if (!grpOpen.has(id) || id === here) unpeekGroup(id);
     for (const r of rooms){
@@ -5363,6 +5472,7 @@
     const count = $("#chatsCount"); if (count) count.textContent = String(rooms.length);
     syncUnreadSubs();
     renderMenuDot();
+    renderSubgroups();
     const can = canCreateChats();
     $("#railNewChatBtn").hidden = !can || !$("#railNewChatForm").hidden;
     if (!can) $("#railNewChatForm").hidden = true;
@@ -5522,7 +5632,7 @@
   $("#railNewChatName").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); $("#railNewChatCreate").click(); } });
   $("#railNewChatCreate").addEventListener("click", () => {
     const label = cleanText($("#railNewChatName").value, 30);
-    if (!label){ toast("Give the new group a name."); $("#railNewChatName").focus(); return; }
+    if (!label){ toast("Give the new chat a name."); $("#railNewChatName").focus(); return; }
     // Same path as Settings → All chats, so permissions and seeding stay identical.
     $("#newChatName").value = label;
     $("#newChatVibe").value = railNewVibe;
@@ -5541,12 +5651,31 @@
     btn.appendChild(t);
     if (crewNotes){ const n = document.createElement("span"); n.className = "goal-notes"; n.textContent = "crew notes ✓"; btn.appendChild(n); }
     btn.addEventListener("click", openGoalModal);
-    bar.appendChild(btn);
+    const wrap = document.createElement("div"); wrap.className = "goal-wrap";
+    wrap.appendChild(btn);
+    const work = document.createElement("button"); work.type = "button";
+    work.className = "goal-chip" + (roomVibe === "work" ? " on" : "");
+    work.textContent = roomVibe === "work" ? "Work mode on" : "Work mode off";
+    work.disabled = !hasPerm("manageRoom");
+    work.title = work.disabled ? "Only the group's owner or admins can switch this" : "Switch work mode";
+    work.setAttribute("aria-pressed", String(roomVibe === "work"));
+    work.addEventListener("click", async () => {
+      const next = roomVibe === "work" ? "hangout" : "work";
+      try { await db.doc(roomPath("settings/room")).set({ vibe: next }, { merge: true }); toast(next === "work" ? "Work mode on: the bots focus on getting things done." : "Work mode off: back to hanging out."); }
+      catch (e) { toast("Couldn't switch work mode."); }
+    });
+    wrap.appendChild(work);
+    const nFiles = roomFiles().length;
+    const files = document.createElement("button"); files.type = "button"; files.className = "goal-chip";
+    files.textContent = "Files" + (nFiles ? " " + nFiles : "");
+    files.addEventListener("click", openFilesModal);
+    wrap.appendChild(files);
+    bar.appendChild(wrap);
   }
   function openGoalModal(){
     const can = hasPerm("sendMessages");
-    $("#goalInput").value = groupGoal; $("#notesInput").value = crewNotes;
-    $("#goalInput").disabled = !can; $("#notesInput").disabled = !can; $("#goalSave").hidden = !can;
+    $("#goalInput").value = groupGoal; $("#notesInput").value = crewNotes; $("#groupNotesInput").value = groupNotes;
+    $("#goalInput").disabled = !can; $("#notesInput").disabled = !can; $("#groupNotesInput").disabled = !can; $("#goalSave").hidden = !can;
     $("#goalModal").classList.add("show");
     if (can) $("#goalInput").focus();
   }
@@ -5557,7 +5686,8 @@
     const goal = cleanText($("#goalInput").value, 300);
     const notes = String($("#notesInput").value || "").replace(/[<>]/g, "").trim().slice(0, 1500);
     try {
-      if (goal !== groupGoal) await db.doc(roomPath("memory/goal")).set({ text: goal, by: identity.name, at: Date.now() });
+      const gnotes = String($("#groupNotesInput").value || "").replace(/[<>]/g, "").trim().slice(0, 1500);
+      if (goal !== groupGoal || gnotes !== groupNotes) await db.doc(roomPath("memory/goal")).set({ text: goal, notes: gnotes, by: identity.name, at: Date.now() });
       if (notes !== crewNotes) await firebase.firestore().doc("memory/notes").set({ text: notes, by: identity.name, at: Date.now() });
       closeGoalModal(); toast("Saved. The bots will keep it in mind.");
     } catch (e) { toast("Couldn't save. Crew notes need you to be in Chat 1 too."); }
@@ -5585,6 +5715,7 @@
     const planPrompt = [
       `You are ${lead.name}, leading a small team of bots in a group chat called "${roomName || ROOM_TITLE}".`,
       groupGoal ? `THE GROUP'S GOAL: ${groupGoal}` : "",
+      groupNotes ? `THE GROUP'S NOTES: ${groupNotes.slice(0, 800)}` : "",
       crewNotes ? `CREW NOTES: ${crewNotes.slice(0, 800)}` : "",
       `${m.senderName} asked the team: "${ask}"`,
       "The team:", roster,
@@ -5636,7 +5767,7 @@
   function syncUnreadSubs(){
     if (!db || !myNameKey) return;
     const here = hereId();
-    const want = new Set(allRooms().map((r) => r.id).filter((id) => id !== here));
+    const want = new Set(allRooms().map((r) => r.id).concat(subgroupRoomIds()).filter((id) => id !== here));
     for (const id of Object.keys(unreadSubs)){
       if (want.has(id)) continue;
       try { unreadSubs[id](); } catch (e) {}
@@ -6075,6 +6206,134 @@
     el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 2400);
   }
 
+  /* ---- groups inside a chat ---- */
+  let subgroups = {}, sgUnsub = null, sgParentWatched = null;
+  const MAX_GROUPS = 20;
+  function sgParentId(){ return isDM() ? null : (isGroupRoom() ? groupParent() : (ROOM_ID || "default")); }
+  function subgroupRoomIds(){ const p = sgParentId(); return p ? Object.keys(subgroups).map((gid) => "g-" + p + "-" + gid) : []; }
+  function watchSubgroups(){
+    const p = sgParentId();
+    if (!db || !p || sgParentWatched === p) return;
+    if (sgUnsub){ try { sgUnsub(); } catch (e) {} }
+    sgParentWatched = p;
+    sgUnsub = db.collection(roomBase(p) + "groups").onSnapshot((snap) => {
+      const next = {}; snap.forEach((d) => { const v = d.data() || {}; if (v.name && !v.archived) next[d.id] = v; });
+      subgroups = next; renderSubgroups(); renderRailChats();
+    }, () => {});
+  }
+  function parentBots(){
+    const p = sgParentId(); if (!p) return [];
+    if (!isGroupRoom()) return allBots();
+    const pk = peekGroup(p);
+    return Object.entries(pk.bots || {}).filter(([, b]) => b && b.active !== false && b.level !== "small").map(([id, b]) => Object.assign({ id }, b));
+  }
+  function canMakeGroups(){ return !!db && !!myNameKey && !isDM() && (isGroupRoom() ? true : hasPerm("sendMessages")); }
+  function renderSubgroups(){
+    const wrap = $("#sgGroup"); if (!wrap) return;
+    const p = sgParentId();
+    if (!p || !db){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    watchSubgroups();
+    const chatLabel = (allRooms().find((r) => r.id === p) || {}).label || "This chat";
+    const title = $("#sgTitle"); if (title) title.textContent = chatLabel;
+    const list = $("#sgList"); list.innerHTML = "";
+    const mk = (id, name, sub, isWork, onClick, unread, delFn) => {
+      const b = document.createElement("button"); b.type = "button";
+      const here = (id === "__main" && !isGroupRoom()) || (id !== "__main" && ROOM_ID === id);
+      b.className = "sg-item" + (here ? " here" : "") + (isWork ? " work" : "");
+      const h = document.createElement("span"); h.className = "sg-hash"; h.textContent = "#";
+      const t = document.createElement("span"); t.className = "sg-text";
+      const nb = document.createElement("b"); nb.textContent = name; t.appendChild(nb);
+      if (sub){ const sm = document.createElement("small"); sm.textContent = sub; t.appendChild(sm); }
+      b.appendChild(h); b.appendChild(t);
+      if (here){ const tag = document.createElement("span"); tag.className = "chat-here-tag"; tag.textContent = "you're here"; b.appendChild(tag); b.setAttribute("aria-current", "true"); }
+      else if (unread){ const u = document.createElement("span"); u.className = "grp-unread"; u.textContent = unread > 99 ? "99+" : String(unread); u.setAttribute("aria-label", unread + " new"); b.appendChild(u); }
+      if (delFn){
+        const x = document.createElement("span"); x.className = "sg-del"; x.textContent = "×"; x.setAttribute("role", "button"); x.tabIndex = 0;
+        x.title = "Delete group"; x.setAttribute("aria-label", "Delete " + name);
+        const go = (e) => { e.stopPropagation(); delFn(); };
+        x.addEventListener("click", go); x.addEventListener("keydown", (e) => { if (e.key === "Enter") go(e); });
+        b.appendChild(x);
+      }
+      if (!here) b.addEventListener("click", onClick);
+      list.appendChild(b);
+    };
+    mk("__main", "Main chat", "everyone in " + chatLabel, false, () => { closeDrawer(); goToRoom(p); }, isGroupRoom() ? (unreadByRoom[p] || 0) : 0);
+    const entries = Object.entries(subgroups).sort((a, b) => (Number(a[1].createdAt) || 0) - (Number(b[1].createdAt) || 0));
+    for (const [gid, g] of entries){
+      const rid = "g-" + p + "-" + gid;
+      const names = Array.isArray(g.botNames) ? g.botNames.slice(0, 3).join(", ") : "";
+      const sub = [g.vibe === "work" ? "work" : "", names].filter(Boolean).join(" · ");
+      const canDel = g.byKey === myNameKey || (!isGroupRoom() && hasPerm("manageRoom")) || isSiteOwner();
+      mk(rid, g.name, sub, g.vibe === "work", () => {
+        try { sessionStorage.setItem("crewchannel_group_label", g.name); } catch (e) {}
+        closeDrawer(); goToRoom(rid);
+      }, unreadByRoom[rid] || 0, canDel ? async () => {
+        if (!window.confirm(`Delete the group "${g.name}"? Its messages stay saved but the group disappears from the list.`)) return;
+        try {
+          await db.doc(roomBase(p) + "groups/" + gid).delete();
+          toast(g.name + " deleted.");
+          if (ROOM_ID === rid) goToRoom(p);
+        } catch (e) { toast("Couldn't delete it. Only who made it, or an admin, can."); }
+      } : null);
+    }
+    $("#sgNewBtn").hidden = !canMakeGroups() || !$("#sgForm").hidden;
+    $("#sgNewBtn").textContent = Object.keys(subgroups).length >= MAX_GROUPS ? `Full: ${MAX_GROUPS} groups max` : "+ New group";
+    $("#sgNewBtn").disabled = Object.keys(subgroups).length >= MAX_GROUPS;
+  }
+  function renderSgBots(){
+    const box = $("#sgBots"); box.innerHTML = "";
+    const list = parentBots();
+    if (!list.length){ box.innerHTML = `<span class="mini-label">No bots in ${escapeHtml(((allRooms().find((r) => r.id === sgParentId()) || {}).label) || "this chat")} yet.</span>`; return; }
+    for (const b of list){
+      const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = b.id;
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(b.name)); box.appendChild(lab);
+    }
+  }
+  $("#sgNewBtn").addEventListener("click", () => {
+    $("#sgForm").hidden = false; $("#sgNewBtn").hidden = true; $("#sgWork").checked = false; renderSgBots(); $("#sgName").focus();
+  });
+  $("#sgCancel").addEventListener("click", () => { $("#sgForm").hidden = true; $("#sgName").value = ""; renderSubgroups(); });
+  $("#sgName").addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); $("#sgCreate").click(); } });
+  $("#sgCreate").addEventListener("click", async () => {
+    const name = cleanText(String($("#sgName").value || "").replace(/[#@\/\\\[\]"'`&]/g, ""), 30);
+    if (!name){ toast("Give the group a name."); $("#sgName").focus(); return; }
+    const p = sgParentId(); if (!p) return;
+    if (Object.keys(subgroups).length >= MAX_GROUPS){ toast(`A chat can have up to ${MAX_GROUPS} groups. Delete one first.`); return; }
+    const picked = [...$("#sgBots").querySelectorAll("input:checked")].map((c) => c.value).slice(0, 12);
+    const byId = Object.fromEntries(parentBots().map((b) => [b.id, b.name]));
+    const gid = "g" + randomCode(10);
+    try {
+      await db.doc(roomBase(p) + "groups/" + gid).set({
+        name, vibe: $("#sgWork").checked ? "work" : "hangout", seedBots: picked, botNames: picked.map((id) => byId[id]).filter(Boolean),
+        byKey: myNameKey, createdAt: Date.now(),
+      });
+      $("#sgForm").hidden = true; $("#sgName").value = "";
+      try { sessionStorage.setItem("crewchannel_group_label", name); } catch (e) {}
+      toast(`${name} is ready. Taking you there…`);
+      setTimeout(() => { closeDrawer(); goToRoom("g-" + p + "-" + gid); }, 600);
+    } catch (e) { toast("Couldn't make the group."); }
+  });
+  /* ---- files made in this chat or group ---- */
+  function roomFiles(){
+    const out = [];
+    for (const m of messages) for (const f of (m.files || [])) out.push({ f, m });
+    return out.reverse();
+  }
+  function openFilesModal(){
+    const box = $("#filesList"); box.innerHTML = "";
+    const all = roomFiles();
+    if (!all.length) box.innerHTML = `<div class="hint">No files yet. Ask a bot to make something, or use /team.</div>`;
+    for (const { f, m } of all.slice(0, 60)){
+      box.appendChild(buildFileCard(f));
+      const w = document.createElement("div"); w.className = "who"; w.textContent = (m.senderName || "") + " · " + fmtWhen(m.ts || Date.now());
+      box.appendChild(w);
+    }
+    $("#filesModal").classList.add("show");
+  }
+  $("#filesClose").addEventListener("click", () => $("#filesModal").classList.remove("show"));
+  $("#filesModal").addEventListener("click", (e) => { if (e.target.id === "filesModal") $("#filesModal").classList.remove("show"); });
+
   function closeDrawer(){ $("#rail").classList.remove("open"); $("#drawerBackdrop").classList.remove("show"); }
   $("#menuBtn").addEventListener("click", () => { $("#rail").classList.add("open"); $("#drawerBackdrop").classList.add("show"); });
   $("#drawerBackdrop").addEventListener("click", closeDrawer);
@@ -6156,7 +6415,7 @@
   function dmSource(){
     if (roomFrom && roomFrom !== "default") return roomFrom;
     let s = null; try { s = sessionStorage.getItem("crewchannel_dm_from"); } catch (e) {}
-    return /^(default|chat[0-9]{1,2})$/.test(s || "") ? s : "default";
+    return (/^(default|chat[0-9]{1,2})$/.test(s || "") || GROUP_ID_RE.test(s || "")) ? s : "default";
   }
   function relKey(a, b){ return [a, b].sort().join("|"); }
   function relSeed(a, b){
